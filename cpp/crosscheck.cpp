@@ -178,6 +178,39 @@ double check_t2() {
         max_err = std::max(max_err, std::abs(R_ned - R_exp));
         max_err = std::max(max_err, std::abs((1.0 - R_ned) - cs2 / ((1.0 + r) * (1.0 + r))));
     }
+    // Linear-Maxwell EMDA and probe-DBI rho_0=0, Q_0>0 witnesses (q=1, rho_xx=T, Q_H=1+T^2)
+    for (double T : {1e-2, 1e-4, 1e-8}) {
+        double u = T / (1.0 + T * T);
+        double sq = std::sqrt(1.0 - u);
+        double sccs = sq / T;
+        // Cancellation-free: (1 - sqrt(1 - u)) / T = u / (T * (1 + sqrt(1 - u))) = 1 / ((1 + T^2) * (1 + sq)).
+        double sdiss = 1.0 / ((1.0 + T * T) * (1.0 + sq));
+        require(sccs > 0.0 && sdiss > 0.0, "EMDA offset witness positive");
+        double rho = 1.0 / (sccs + sdiss);
+        double QH = (sccs + sdiss) / (sdiss * (2.0 * sccs + sdiss));
+        max_err = std::max(max_err, std::abs(rho / T - 1.0));
+        max_err = std::max(max_err, std::abs(QH / (1.0 + T * T) - 1.0));
+
+        double r_d = std::sqrt(u / (1.0 - u));
+        double sccs_d = 1.0 / (T * std::sqrt(1.0 + r_d * r_d));
+        double sdiss_d = r_d * sccs_d;
+        require(sccs_d > 0.0 && sdiss_d > 0.0, "DBI offset witness positive");
+        double rho_d = 1.0 / std::sqrt(sccs_d * sccs_d + sdiss_d * sdiss_d);
+        double QH_d = std::sqrt(sccs_d * sccs_d + sdiss_d * sdiss_d) / (sdiss_d * sdiss_d);
+        max_err = std::max(max_err, std::abs(rho_d / T - 1.0));
+        max_err = std::max(max_err, std::abs(QH_d / (1.0 + T * T) - 1.0));
+    }
+    // Admissible R_NED < 0 witness (L_1=1>0, c_s^2=5>0, r=1, alpha_2=-4 => R_NED=-1/4 < 0)
+    {
+        double C = 1.0, k = 1.0, Y = 1.0, L1 = 1.0, Er = 1.0, L22 = -4.0, q = 1.0;
+        double sxx_n = L1 + C * Er * Er * L1 * L1 / (Y * k * k);
+        double dsxy_n = C * Er * Er * Er * L1 * L1 * L1 / (Y * Y * k * k * k * k) + 2.0 * Er * L1 * L1 / (Y * k * k) + Er * L22 / C;
+        double R_neg = q * dsxy_n / (sxx_n * sxx_n);
+        double cs2_neg = 1.0 - (-4.0);
+        require(L1 > 0.0 && cs2_neg > 0.0 && R_neg < 0.0, "NED negative R_NED witness");
+        max_err = std::max(max_err, std::abs(R_neg - (-0.25)));
+        max_err = std::max(max_err, std::abs((1.0 - R_neg) - cs2_neg / 4.0));
+    }
     return max_err;
 }
 
@@ -229,9 +262,9 @@ double check_t3() {
     return max_err;
 }
 
-// Simple 6x6 Gaussian elimination with partial pivoting for real or complex systems.
-std::vector<double> solve_6x6(std::vector<std::vector<double>> A, std::vector<double> b) {
-    int n = 6;
+// Simple NxN Gaussian elimination with partial pivoting for real systems.
+std::vector<double> solve_nxn(std::vector<std::vector<double>> A, std::vector<double> b) {
+    int n = static_cast<int>(b.size());
     for (int i = 0; i < n; ++i) {
         int piv = i;
         for (int r = i + 1; r < n; ++r) {
@@ -275,10 +308,10 @@ double check_t4() {
         for (size_t i = 0; i < u.size(); ++i) s += u[i] * v[i];
         return s;
     };
-    auto uJy = solve_6x6(m, chiJy);
-    auto uQy = solve_6x6(m, chiQy);
-    auto uJx = solve_6x6(m, chiJx);
-    auto uQx = solve_6x6(m, chiQx);
+    auto uJy = solve_nxn(m, chiJy);
+    auto uQy = solve_nxn(m, chiQy);
+    auto uJx = solve_nxn(m, chiJx);
+    auto uQx = solve_nxn(m, chiQx);
     double sxx = dot(chiJx, uJx), sxy = dot(chiJx, uJy);
     double axx = dot(chiJx, uQx) / T, axy = dot(chiJx, uQy) / T;
     double kxxb = dot(chiQx, uQx) / T, kxyb = dot(chiQx, uQy) / T;
@@ -300,6 +333,45 @@ double check_t4() {
     max_err = std::max(max_err, std::abs((2.0 * Ph - th) + z));
     max_err = std::max(max_err, std::abs((2.0 - Ph) - 2.0 * z));
     max_err = std::max(max_err, std::abs((-2.0 * Ph) - z));
+    // Reviewer T4 cross-dissipation counterexample: Q=1, sQ=1/T, r=(1+sqrt(T))^2, eta=1-T
+    // Check direct 4x4 finite-B solve at T=1e-2, 1e-3 (in double; finite-B correction is O(B^2/T^4)=1e-8) and sharp R_min(eta) bound!
+    for (double Tv : {1e-2, 1e-3}) {
+        double sv = std::sqrt(Tv);
+        double sQv = 1.0 / Tv;
+        double gmv = Tv / ((1.0 + sv) * (1.0 + sv));
+        double mpnv = (1.0 - Tv) / (1.0 + sv);
+        double det_m = Tv * (2.0 - Tv) / ((1.0 + sv) * (1.0 + sv));
+        require(det_m > 0.0 && sQv > 0.0, "T4 witness M_sym SPD");
+        double Bv = 1e-4 * Tv * Tv;
+        std::vector<std::vector<double>> m4 = {
+            {sQv, 0.0, mpnv, -Bv * sQv},
+            {0.0, sQv, Bv * sQv, mpnv},
+            {mpnv, -Bv * sQv, gmv, -Bv},
+            {Bv * sQv, mpnv, Bv, gmv},
+        };
+        std::vector<double> rhs = {sQv, 0.0, 1.0, 0.0};
+        auto sol4 = solve_nxn(m4, rhs);
+        double sxx4 = sQv * sol4[0] + sol4[2];
+        double sxy4 = -(sQv * sol4[1] + sol4[3]);
+        double rho4 = sxx4 / (sxx4 * sxx4 + sxy4 * sxy4);
+        double rho_ex = Tv * (2.0 - Tv) / (3.0 + 2.0 * sv);
+        double QH4 = Bv * sxx4 / sxy4;
+        require(QH4 < 0.0, "T4 witness QH negative");
+        double xv = 1.0 + sv, etav = 1.0 - Tv;
+        double R_ex = 1.0 - std::pow(1.0 - etav * xv, 2) / std::pow(1.0 - 2.0 * etav * xv + xv * xv, 2);
+        double QH_ex = rho_ex / R_ex;
+        require(std::abs(rho4 / rho_ex - 1.0) < 1e-5, "T4 witness finite-B rho4");
+        require(std::abs(QH4 / QH_ex - 1.0) < 1e-5, "T4 witness finite-B QH4");
+    }
+    // Check sharp lower bound R_min(eta) = (2 - 3 eta^2 - 2 sqrt(1-eta^2)) / (4 (1-eta^2))
+    for (double etav : {0.5, 0.9, 0.99}) {
+        double rt = std::sqrt(1.0 - etav * etav);
+        double xm = etav / (1.0 + rt);
+        double gx = rt / ((xm - etav) * (xm - etav) + rt * rt);
+        double R_xm = 1.0 - gx * gx;
+        double R_min = (2.0 - 3.0 * etav * etav - 2.0 * rt) / (4.0 * (1.0 - etav * etav));
+        max_err = std::max(max_err, std::abs(R_xm - R_min));
+    }
     return max_err;
 }
 

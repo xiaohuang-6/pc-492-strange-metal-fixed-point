@@ -257,7 +257,7 @@ def run_audit() -> dict:
         {
             "id": "MAN-09",
             "source": "arXiv:1604.08915v1 (Baggioli & Pujolas, 2016)",
-            "note": "Read Secs. 1-3; nonlinear electrodynamics K(-F^2/2) ghost/gradient constraints Eq. (8).",
+            "note": "Read Secs. 1-3; nonlinear electrodynamics K(-F^2/2) ghost/gradient constraints Eq. (8); note that for L(I_1, I_2), L_1 > 0 and c_s^2 > 0 give only R_NED < 1, while subluminality c_s^2 <= 1 is required to exclude R_NED < 0.",
         },
         {
             "id": "MAN-10",

@@ -1,4 +1,4 @@
-"""Adversarial tamper test suite (28 tests) + hygiene/anti-optimization checks for PC-492."""
+"""Adversarial tamper test suite (36 tests) + hygiene/anti-optimization checks for PC-492."""
 from __future__ import annotations
 
 import json
@@ -83,6 +83,9 @@ def main() -> None:
     mutate_and_run("T2 probe DBI ratio identity tamper", "scripts/prove_theorem_2.py", "r**2 / (1 + r**2)", "r / (1 + r)", "scripts/prove_theorem_2.py")
     mutate_and_run("T2 general NED 1-R_NED identity tamper", "scripts/prove_theorem_2.py", "(1 - alpha2) / (1 + r) ** 2", "(1 + alpha2) / (1 + r) ** 2", "scripts/prove_theorem_2.py")
     mutate_and_run("T2 transverse sound speed sign tamper", "scripts/prove_theorem_2.py", "cs2 - (1 - alpha2)", "cs2 - (1 + alpha2)", "scripts/prove_theorem_2.py")
+    mutate_and_run("T2 EMDA rho0=0 Q0>0 witness QH tamper", "scripts/prove_theorem_2.py", "QH_fwd - (1 + T**2)", "QH_fwd - (1 + 2 * T**2)", "scripts/prove_theorem_2.py")
+    mutate_and_run("T2 NED negative R_NED witness tamper", "scripts/prove_theorem_2.py", "R_w == sp.Rational(-1, 4)", "R_w == sp.Rational(1, 4)", "scripts/prove_theorem_2.py")
+    mutate_and_run("T2 NED R_NED zero threshold tamper", "scripts/prove_theorem_2.py", "expected_ned_ratio.subs(alpha2, -r * (r + 2))", "expected_ned_ratio.subs(alpha2, -r * (r + 1))", "scripts/prove_theorem_2.py")
 
     # T3 tampers (16-19)
     mutate_and_run("T3 compensated drag ratio tamper", "scripts/prove_theorem_3.py", "(g2 - g1) / (g1 + g2)", "(g2 + g1) / (g1 + g2)", "scripts/prove_theorem_3.py")
@@ -95,6 +98,9 @@ def main() -> None:
     mutate_and_run("T4 Lucas-Sachdev Eq. 78b sign tamper", "scripts/prove_theorem_4.py", "(aQ * Q - sQ * S) ** 2", "(aQ * Q + sQ * S) ** 2", "scripts/prove_theorem_4.py")
     mutate_and_run("T4 cross-diss Eq. 83 sign tamper", "scripts/prove_theorem_4.py", "-2 * sp.sqrt(r_sym)", "+2 * sp.sqrt(r_sym)", "scripts/prove_theorem_4.py")
     mutate_and_run("T4 Hartnoll-Karch z=4/3 tamper", "scripts/prove_theorem_4.py", "sp.Rational(4, 3)", "sp.Rational(3, 2)", "scripts/prove_theorem_4.py")
+    mutate_and_run("T4 reviewer counterexample QH -6T^2 tamper", "scripts/prove_theorem_4.py", "QH_rev_ser.coeff(s_t, 4) - (-6)", "QH_rev_ser.coeff(s_t, 4) - 6", "scripts/prove_theorem_4.py")
+    mutate_and_run("T4 R_cross sharp lower bound tamper", "scripts/prove_theorem_4.py", "(2 - 3 * eta_p**2 - 2 * root_1mp)", "(2 - 5 * eta_p**2 - 2 * root_1mp)", "scripts/prove_theorem_4.py")
+    mutate_and_run("T4 rho0>0 Q0=0 negative QH witness tamper", "scripts/prove_theorem_4.py", "QH_r0_ser.coeff(Tv, 2) == -9", "QH_r0_ser.coeff(Tv, 2) == 9", "scripts/prove_theorem_4.py")
 
     # T5 tampers (24-26)
     mutate_and_run("T5 Lorentzian I_xx coeff tamper", "scripts/prove_theorem_5.py", "1 / (2 * sp.pi * G_w)", "1 / (4 * sp.pi * G_w)", "scripts/prove_theorem_5.py")
@@ -129,7 +135,7 @@ def main() -> None:
     G.require(len(pycs) == 0, f"Found .pyc files: {pycs}")
     ok("PYC_COUNT=0")
 
-    print(f"ALL_TAMPER_TESTS_PASS: {passed}/30")
+    print(f"ALL_TAMPER_TESTS_PASS: {passed}/36")
 
 
 if __name__ == "__main__":

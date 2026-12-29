@@ -65,10 +65,60 @@ def verify_linear_maxwell_emda_universal_bound() -> dict:
     ratio_u_half = float(sp.N(slope_ratio.subs(u0, sp.Rational(1, 2))))
     # Check both terms have strictly nonzero T^1 slope (locked ratio!), proving no independent T^2 Hall term!
     G.require(d1_ccs != 0 and d1_diss != 0, "Offset inversion requires nonzero T^1 slopes")
-    # Also check Q_0 = 0 with rho_0 > 0: u(T) = q (rho_0 + c_rho T)/(c_H T^2) -> +inf > 1!
-    G.require(sp.limit(q * (rho_0 + c_rho * T) / (c_H * T**2), T, 0, "+") == sp.oo, "Q0=0 diverges")
-    # Check clean limit (rho_0 = 0, Q_0 = 0): u(T) = q c_rho / (c_H T) -> +inf > 1!
-    G.require(sp.limit(q * c_rho / (c_H * T), T, 0, "+") == sp.oo, "clean diverges")
+    # Also check Q_0 = 0 with rho_0 > 0: u(T) = q (rho_0 + c_rho T)/(c_H T^2) -> +inf (or -inf if c_H < 0)
+    G.require(sp.limit(q * (rho_0 + c_rho * T) / (c_H * T**2), T, 0, "+") == sp.oo, "Q0=0 b>0 diverges")
+    G.require(sp.limit(q * (rho_0 + c_rho * T) / (-c_H * T**2), T, 0, "+") == -sp.oo, "Q0=0 b<0 diverges")
+    # Check clean limit (rho_0 = 0, Q_0 = 0): u(T) = q c_rho / (c_H T) -> +inf (or -inf if c_H < 0)
+    G.require(sp.limit(q * c_rho / (c_H * T), T, 0, "+") == sp.oo, "clean b>0 diverges")
+    G.require(sp.limit(q * c_rho / (-c_H * T), T, 0, "+") == -sp.oo, "clean b<0 diverges")
+    # Check u_0 = q rho_0 / Q_0 = 1 with rho_0, Q_0, c_rho > 0: u(T) = 1 + (q c_rho / Q_0) T + O(T^2) > 1
+    u_at_1 = sp.series((q * (rho_0 + c_rho * T) / (q * rho_0 + c_H * T**2)), T, 0, 2)
+    G.require(sp.simplify(u_at_1.coeff(T, 0) - 1) == 0 and sp.simplify(u_at_1.coeff(T, 1) - c_rho / rho_0) == 0, "u0=1 exceeds 1")
+    # Verify slope ratio sign: (-u0 - 2*sqrt(1-u0) + 2)/(u0 - 2) == -(1 - sqrt(1-u0))^2 / (2 - u0) < 0 for 0 < u0 < 1
+    slope_factored = -(1 - sp.sqrt(1 - u0)) ** 2 / (2 - u0)
+    G.require(sp.simplify(slope_ratio - slope_factored) == 0, "slope_ratio factored identity")
+    G.require(ratio_u_half < 0.0, "slope ratio must be negative at u0=1/2")
+
+    # Explicit rho_0 = 0, Q_0 > 0 witness (NOT excluded by PC-492 or by u in (0, 1)!):
+    # General small-T expansion for rho_xx = c_rho * T, Q_H = Q_0 + b_H * T^2 (b_H real, Q_0, c_rho, q > 0):
+    b_H = sp.symbols("b_H", real=True)
+    u_off = q * c_rho * T / (Q_0 + b_H * T**2)
+    r_off = 1 / sp.sqrt(1 - u_off) - 1
+    s_ccs_off = sp.simplify(1 / (c_rho * T * (1 + r_off)))
+    s_diss_off = sp.simplify(r_off * s_ccs_off)
+    s_ccs_off_ser = sp.series(s_ccs_off, T, 0, 2)
+    s_diss_off_ser = sp.series(s_diss_off, T, 0, 2)
+    G.require(sp.simplify(s_ccs_off_ser.coeff(T, -1) - 1 / c_rho) == 0, "offset s_ccs T^-1")
+    G.require(sp.simplify(s_ccs_off_ser.coeff(T, 0) - (-q / (2 * Q_0))) == 0, "offset s_ccs T^0")
+    G.require(sp.simplify(s_diss_off_ser.coeff(T, 0) - q / (2 * Q_0)) == 0, "offset s_diss T^0")
+    G.require(sp.simplify(s_diss_off_ser.coeff(T, 1) - q**2 * c_rho / (8 * Q_0**2)) == 0, "offset s_diss T^1")
+    # Concrete global witness: q=1, rho_xx(T)=T, Q_H(T)=1+T^2 (valid for ALL T > 0 since u(T)=T/(1+T^2) <= 1/2 < 1!)
+    u_wit = T / (1 + T**2)
+    sccs_wit = sp.sqrt(1 - u_wit) / T
+    sdiss_wit = (1 - sp.sqrt(1 - u_wit)) / T
+    rho_fwd = sp.simplify(1 / (sccs_wit + sdiss_wit))
+    QH_fwd = sp.simplify((sccs_wit + sdiss_wit) / (sdiss_wit * (2 * sccs_wit + sdiss_wit)))
+    G.require(sp.simplify(rho_fwd - T) == 0, f"EMDA offset witness rho mismatch: {rho_fwd}")
+    G.require(sp.simplify(QH_fwd - (1 + T**2)) == 0, f"EMDA offset witness QH mismatch: {QH_fwd}")
+    off_samples = []
+    for kexp in [1, 2, 4, 8]:
+        Tv = mp.mpf(10) ** (-kexp)
+        uv = Tv / (1 + Tv**2)
+        scv = mp.sqrt(1 - uv) / Tv
+        sdv = (1 - mp.sqrt(1 - uv)) / Tv
+        G.require(0 < uv < 1 and scv > 0 and sdv > 0, "offset witness positivity")
+        rv_chk = 1 / (scv + sdv)
+        qv_chk = (scv + sdv) / (sdv * (2 * scv + sdv))
+        G.require(abs(rv_chk / Tv - 1) < mp.mpf("1e-70"), "offset witness rho accuracy")
+        G.require(abs(qv_chk / (1 + Tv**2) - 1) < mp.mpf("1e-70"), "offset witness QH accuracy")
+        off_samples.append({
+            "T": float(Tv),
+            "u": float(uv),
+            "sigma_ccs": float(scv),
+            "sigma_diss": float(sdv),
+            "rho_over_T": float(rv_chk / Tv),
+            "QH_over_1_plus_T2": float(qv_chk / (1 + Tv**2)),
+        })
 
     # Verify numerical saturation test: u(r) = 1 - (1+r)^{-2}
     u_vals = {str(rv): float(ratio_id.subs(r, rv)) for rv in [0.01, 0.1, 1.0, 10.0, 100.0]}
@@ -77,11 +127,22 @@ def verify_linear_maxwell_emda_universal_bound() -> dict:
     return {
         "exact_ratio_identity": "1 - 1/(1 + r)^2",
         "range_strictly_inside": [0, 1],
-        "clean_limit_T0": "oo",
-        "rho0_pos_Q0_zero_limit_T0": "oo",
+        "no_go_domain": "Fixed q != 0, rho_xx = rho_0 + a*T + o(T) (rho_0 >= 0, a > 0), Q_H = Q_0 + b*T^2 + o(T^2) (b != 0): impossible iff Q_0/q <= 0 (in particular Q_0 = 0) or (Q_0/q > 0 and q*rho_0/Q_0 >= 1).",
+        "offset_allowed_domain": "Both (rho_0 = 0, Q_0/q > 0) and (rho_0 > 0, Q_0/q > 0, 0 < q*rho_0/Q_0 < 1) satisfy u in (0, 1) and solve for strictly positive sigma_ccs, sigma_diss.",
+        "clean_limit_T0": "oo (b/q > 0) or -oo (b/q < 0)",
+        "rho0_pos_Q0_zero_limit_T0": "oo (b/q > 0) or -oo (b/q < 0)",
         "locked_T1_slope_ratio_diss_over_ccs": str(slope_ratio),
+        "locked_T1_slope_ratio_factored": "-(1 - sqrt(1 - u0))^2 / (2 - u0)",
         "locked_T1_slope_ratio_at_u0_half": ratio_u_half,
-        "required_q_T_exponent_if_rhoT_QHT2": ">= 1",
+        "rho0_zero_Q0_pos_witness": {
+            "params": "q=1, rho_xx(T)=T, Q_H(T)=1+T^2 (0 < u(T) <= 1/2 for all T > 0)",
+            "exact_s_ccs_series": "1/(a*T) - q/(2*Q_0) + O(T)",
+            "exact_s_diss_series": "q/(2*Q_0) + q^2*a/(8*Q_0^2)*T + O(T^2)",
+            "forward_rho_exact": True,
+            "forward_QH_exact": True,
+            "samples": off_samples,
+        },
+        "required_q_T_exponent_if_Q0_zero": ">= 1",
         "sample_u_values": u_vals,
     }
 
@@ -202,10 +263,25 @@ def verify_probe_dbi_no_go() -> dict:
     # Also check Q_H on the Eq. (6.45) locus (linear T resistivity):
     # From (6.46): C/Z2 ~ T, Z1 Z2^2 ~ T^{-1} => s_ccs ~ T^{-1}, s_diss ~ T^{-1} => r = const!
     # Therefore Q_H ~ T^1 (NOT T^2)!
+    # Explicit rho_0 = 0, Q_0 > 0 witness at S = 0 (q=1, rho_xx = T, Q_H = 1 + T^2):
+    Tv = sp.symbols("Tv", positive=True, real=True)
+    u_dbi_w = Tv / (1 + Tv**2)
+    r_dbi_w = sp.sqrt(u_dbi_w / (1 - u_dbi_w))
+    sccs_dbi_w = 1 / (Tv * sp.sqrt(1 + r_dbi_w**2))
+    sdiss_dbi_w = r_dbi_w * sccs_dbi_w
+    G.require(sp.simplify(1 / sp.sqrt(sccs_dbi_w**2 + sdiss_dbi_w**2) - Tv) == 0, "DBI offset witness rho")
+    G.require(sp.simplify(sp.sqrt(sccs_dbi_w**2 + sdiss_dbi_w**2) / sdiss_dbi_w**2 - (1 + Tv**2)) == 0, "DBI offset witness QH")
     return {
         "matrix_inversion_matches_eq312_313": True,
         "exact_dbi_ratio_identity": "r^2 / (1 + r^2)",
         "range_strictly_inside": [0, 1],
+        "no_go_domain_S0": "Same as linear EMDA: excluded for Q_0/q <= 0 (incl. Q_0 = 0) or (Q_0/q > 0 and q*rho_0/Q_0 >= 1); NOT excluded for rho_0 = 0, Q_0/q > 0 or 0 < q*rho_0/Q_0 < 1.",
+        "rho0_zero_Q0_pos_witness_S0": {
+            "params": "q=1, S=0, rho_xx(T)=T, Q_H(T)=1+T^2",
+            "s_ccs_asymptotic": "1/(a*T) + O(1)",
+            "s_diss_asymptotic": "sqrt(q/(a*Q_0)) * T^{-1/2} + O(T^{1/2})",
+            "forward_exact_for_all_T_gt_0": True,
+        },
         "cp_odd_S_gives_QH_limit": int(QH_S),
         "eq645_lambda2_forced_zero": int(lam2_at_sol),
         "eq645_a": str(sol_ab[a_e]),
@@ -474,16 +550,42 @@ def verify_general_ned_L_I1_I2() -> dict:
 
     # THEREFORE, for EVERY ghost-free (L_1 > 0), gradient-stable (c_s^2 = 1 - alpha_2 > 0) isotropic
     # 4D nonlinear electrodynamics L(I_1, I_2) with arbitrary V(phi), Y(phi) and parity invariance (L_2|_0 = 0):
-    #   alpha_2 < 1  =>  q * rho_xx(T, 0) / Q_H(T) = (r(2+r) + alpha_2) / (1 + r)^2 < (r^2 + 2r + 1) / (1+r)^2 = 1!!
-    # Check also radial-wave speed just to be sure:
-    # Radial wave A_y(t, r): F_{03} = -om Ay, F_{13} = kr Ay => delta I_2 = 0 => c_{s,r}^2 = 1!
-    # Check longitudinal E_x / B_x:
-    # Wave A_x(t, y): F_{02} = -om Ax, F_{32} = -ky Ax => B_r = -ky Ax => SAME c_s^2 = 1 - alpha_2!
-    # WAIT: also check L_1 + 2 I_1 L_{11} > 0 (ghost-free for radial/longitudinal electric wave, matches 1604.08915 Eq. 8)!
+    #   alpha_2 < 1  =>  q * rho_xx(T, 0) / Q_H(T) = (r(2+r) + alpha_2) / (1 + r)^2 < 1.
+    # HOWEVER, L_1 > 0 and c_s^2 = 1 - alpha_2 > 0 do NOT enforce alpha_2 >= 0!
+    # When alpha_2 < -r*(r+2) (superluminal c_s^2 = 1 - alpha_2 > (1+r)^2 > 1), R_NED < 0 is admissible!
+    # Adding subluminality c_s^2 <= 1 (i.e. 0 <= alpha_2 < 1) restores 0 < r(r+2)/(1+r)^2 <= R_NED < 1.
     G.require(
         sp.simplify((1 - expected_ned_ratio) - (1 - alpha2) / (1 + r) ** 2) == 0,
         "1 - R_NED = c_s^2 / (1 + r)^2",
     )
+    G.require(
+        sp.simplify(expected_ned_ratio.subs(alpha2, -r * (r + 2))) == 0,
+        "R_NED zero threshold alpha_2 = -r*(r+2)",
+    )
+    G.require(sp.simplify(sp.diff(expected_ned_ratio, alpha2) - 1 / (1 + r) ** 2) == 0, "dR/dalpha2 > 0")
+
+    # Explicit admissible R_NED < 0 witness (L_1 > 0 and c_s^2 > 0 both satisfied!):
+    # C=1, k=1, Y=1, L1=1, Er=1 (so q=1, r=1), L22=-4 (so alpha_2=-4 < -r(r+2)=-3, c_s^2=5 > 1 > 0)
+    wit_sub = {C: 1, k: 1, Y: 1, L1: 1, Er: 1, L22: -4}
+    sxx_w = sp.simplify(sxx_ned_clean.subs(wit_sub))
+    dsxy_w = sp.simplify(dsxy_ned_clean.subs(wit_sub))
+    rho_w = sp.simplify(1 / sxx_w)
+    QH_w = sp.simplify(sxx_w / dsxy_w)
+    R_w = sp.simplify(1 * rho_w / QH_w)
+    cs2_w = sp.simplify(cs2.subs(alpha2, -4))
+    G.require(sxx_w == 2 and dsxy_w == -1 and rho_w == sp.Rational(1, 2) and QH_w == -2, f"NED neg witness: {sxx_w},{dsxy_w}")
+    G.require(R_w == sp.Rational(-1, 4) and cs2_w == 5 and R_w < 0 and cs2_w > 0, "NED neg witness checks")
+    G.require(sp.simplify((1 - R_w) - cs2_w / (1 + 1) ** 2) == 0, "NED neg witness identity")
+
+    # Explicit dynamic scaling witness with L_1 > 0 and c_s^2 > 0 (superluminal c_s^2 -> +inf):
+    # q=1, r=1, L_1 = 1/(2T) > 0, sigma_diss = 1/(2T), alpha_2 = -1/T => rho_xx = T, Q_H = -4T^2/(1-3T) -> -4T^2
+    Tv = sp.symbols("Tv", positive=True, real=True)
+    R_dyn = sp.simplify(expected_ned_ratio.subs({r: 1, alpha2: -1 / Tv}))
+    QH_dyn = sp.simplify(Tv / R_dyn)
+    cs2_dyn = sp.simplify(cs2.subs(alpha2, -1 / Tv))
+    G.require(sp.simplify(QH_dyn - (-4 * Tv**2 / (1 - 3 * Tv))) == 0, f"NED dyn QH={QH_dyn}")
+    G.require(sp.simplify(sp.limit(QH_dyn / Tv**2, Tv, 0, "+") - (-4)) == 0, "NED dyn QH -> -4T^2")
+    G.require(sp.simplify(cs2_dyn - (1 + 1 / Tv)) == 0, "NED dyn c_s^2")
 
     return {
         "linear_maxwell_ef_crosscheck": True,
@@ -493,7 +595,22 @@ def verify_general_ned_L_I1_I2() -> dict:
         "exact_ratio_R_NED": str(expected_ned_ratio),
         "exact_transverse_cs2": str(cs2),
         "exact_identity_1_minus_R_NED": "c_s^2 / (1 + r)^2",
-        "universal_bound_when_stable": "0 <= q * rho_xx(T, 0) / Q_H(T) < 1 (for all r >= 0 and all alpha_2 < 1, i.e., c_s^2 > 0)",
+        "negative_R_NED_threshold": "alpha_2 < -r*(r + 2) (allowed by L_1 > 0 and c_s^2 = 1 - alpha_2 > 0; corresponds to superluminal c_s^2 > (1+r)^2 > 1)",
+        "bound_with_L1_and_cs2_pos": "q * rho_xx(T, 0) / Q_H(T) < 1 (no lower bound without subluminality c_s^2 <= 1)",
+        "bound_with_subluminality_0_lt_cs2_le_1": "0 < r*(r+2)/(1+r)^2 <= q * rho_xx(T, 0) / Q_H(T) < 1 (for all r > 0 and 0 <= alpha_2 < 1)",
+        "no_go_domain_L1_cs2_pos_only": "At fixed q != 0, Q_0 = 0 is excluded when b/q > 0 (and rho_0 > 0, Q_0/q > 0 with q*rho_0/Q_0 >= 1 is excluded); Q_0/q > 0 with q*rho_0/Q_0 < 1 (incl. rho_0 = 0) and b/q < 0 via alpha_2 < -r*(r+2) are NOT excluded without subluminality c_s^2 <= 1.",
+        "negative_R_NED_witness": {
+            "C": 1, "k": 1, "Y": 1, "L1": 1, "Er": 1, "q": 1, "r": 1, "L22": -4, "alpha_2": -4,
+            "c_s2": float(cs2_w), "rho_xx": float(rho_w), "Q_H": float(QH_w), "R_NED": float(R_w),
+        },
+        "negative_R_NED_scaling_witness": {
+            "params": "q=1, r=1, L1=sigma_diss=1/(2T), alpha_2=-1/T",
+            "rho_xx": "T",
+            "Q_H": str(QH_dyn),
+            "Q_H_asymptotic": "-4*T^2",
+            "c_s2": str(cs2_dyn),
+            "note": "Satisfies L_1 > 0 and c_s^2 > 0 for all T > 0, but violates subluminality c_s^2 <= 1.",
+        },
         "pure_K_I1_reduces_to_EMDA": True,
         "alpha2_bound_in_DBI": "alpha_2 = Z_2^2 E_r^2 in [0, 1)",
     }
@@ -502,7 +619,7 @@ def verify_general_ned_L_I1_I2() -> dict:
 def main() -> None:
     res = {
         "theorem": "T2",
-        "title": "Universal no-go for linear-Maxwell EMDA, charged HSV, probe DBI, and gradient-stable nonlinear electrodynamics L(I_1, I_2)",
+        "title": "Horizon-data bounds for linear-Maxwell EMDA, charged HSV, probe DBI, and isotropic nonlinear electrodynamics L(I_1, I_2)",
         "linear_emda": verify_linear_maxwell_emda_universal_bound(),
         "charged_hsv": verify_charged_hsv_no_go(),
         "probe_dbi": verify_probe_dbi_no_go(),
@@ -510,10 +627,10 @@ def main() -> None:
     }
     out = G.write_json("results_t2.json", res)
     print(f"Wrote {out}")
-    print("  linear_emda ratio:", res["linear_emda"]["exact_ratio_identity"])
+    print("  linear_emda ratio:", res["linear_emda"]["exact_ratio_identity"], "rho0=0,Q0>0 witness exact:", res["linear_emda"]["rho0_zero_Q0_pos_witness"]["forward_QH_exact"])
     print("  charged_hsv max m1 (irrel B):", f"{res['charged_hsv']['max_m1_on_irrel_B_grid']:.6f}")
     print("  probe_dbi ratio:", res["probe_dbi"]["exact_dbi_ratio_identity"])
-    print("  general_ned R_NED:", res["general_ned"]["exact_ratio_R_NED"], "1-R =", res["general_ned"]["exact_identity_1_minus_R_NED"])
+    print("  general_ned R_NED:", res["general_ned"]["exact_ratio_R_NED"], "1-R =", res["general_ned"]["exact_identity_1_minus_R_NED"], "neg_witness R =", res["general_ned"]["negative_R_NED_witness"]["R_NED"])
 
 
 if __name__ == "__main__":

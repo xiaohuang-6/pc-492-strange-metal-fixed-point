@@ -17,13 +17,13 @@ This work explicitly credits and builds strictly **outside** the scope of:
 - `log.md` — chronological research and bug-catch record.
 - `scripts/_guard.py` — refuses `-O`/`-OO`/`PYTHONOPTIMIZE`, enforces RFC-8259 canonical JSON (`allow_nan=False`).
 - `scripts/prove_theorem_1.py` — 4D EMDA $\eta=2$ background/linearized EOMs, Lambert-$W$ cutoff $T_{\min}(B,k)$, universal HSV strange-metal IR instability, and Gubser–Rocha obstruction (`data/results_t1.json`).
-- `scripts/prove_theorem_2.py` — universal no-go for linear-Maxwell EMDA (with/without offsets), charged-HSV backgrounds, probe DBI, and gradient-stable nonlinear electrodynamics $\mathcal{L}(I_1, I_2)$ (`data/results_t2.json`).
+- `scripts/prove_theorem_2.py` — offset-conditioned no-go and horizon-data bounds for linear-Maxwell EMDA (including explicit $\rho_0=0, Q_0>0$ witness), charged-HSV backgrounds, probe DBI, and isotropic nonlinear electrodynamics $\mathcal{L}(I_1, I_2)$ (including explicit admissible $R_{\mathrm{NED}}<0$ witness and subluminality condition $c_s^2\le 1$) (`data/results_t2.json`).
 - `scripts/prove_theorem_3.py` — opposite-sign two-component hydrodynamic fluids: symmetric-drag no-go, non-analytic $T^{1/2}$-tilt saturation at $\lambda_{\min} = \Theta(T^2)$ with unit total charge, and analytic $O(T^3)$ threshold (`data/results_t3.json`).
-- `scripts/prove_theorem_4.py` — exact $6\times 6$ Lucas–Sachdev memory-matrix inversion, non-perturbative cross-dissipation $M_{P,\partial n}$ perfect-square no-go, logarithmic MFL crossover, and Hartnoll–Karch QCP scaling line (`data/results_t4.json`).
+- `scripts/prove_theorem_4.py` — exact $6\times 6$ Lucas–Sachdev memory-matrix inversion, non-perturbative cross-dissipation $M_{P,\partial n}$ upper/lower bounds, conditioned no-go (same-sign $Q_H/\mathcal{Q}>0$ or $\sup|\eta|<1$), explicit constant-$\mathcal{Q}$ opposite-sign counterexample ($\rho_{xx}\to\frac{2}{3}T, Q_H\to -6T^2$, reconciled with Theorem 3 Case B), logarithmic MFL crossover, and Hartnoll–Karch QCP scaling line (`data/results_t4.json`).
 - `scripts/prove_theorem_5.py` — asymptotic $T\to 0^+$ Kubo–Bastin scaling no-go for local MFL/NFL self-energies and exact $d$-dimensional band-edge $m=d$ locus (`data/results_t5.json`).
 - `scripts/audit_literature.py` — dynamic primary-source audit with zero hardcoded `verified`/`confirmed`/`flagged` booleans (`data/audit_report.json`).
 - `cpp/crosscheck.cpp` — independent zero-dependency ISO C++17 (`-std=c++17 -O2 -Wall -Wextra -Werror`) cross-check.
-- `scripts/check_all.py` — 30-check adversarial tamper suite (anti-optimization, math/code mutations, manifest SHA-256 tamper, zero hardcoded booleans, `PYC_COUNT=0`).
+- `scripts/check_all.py` — 36-check adversarial tamper suite (anti-optimization, math/code mutations including Revision 1 counterexample/offset/$R_{\mathrm{NED}}<0$ regression tests, manifest SHA-256 tamper, zero hardcoded booleans, `PYC_COUNT=0`).
 - `scripts/build_manifest.py` — builds/verifies canonical SHA-256 `manifest.json`.
 - `trace/events.jsonl` — redacted `pc-trace/1` provenance log.
 - `verify.sh` — single-command end-to-end verification.

@@ -1,6 +1,7 @@
 {
   "critical_boson_log": {
-    "log_MFL_cannot_evade_constant_Q": true,
+    "extra_hypotheses": "eta = 0 (so 0 < Q*rho_xx/Q_H < 1 forces Q_H/Q > 0), fixed Q != 0, and Q_H(0) = 0",
+    "log_MFL_cannot_evade_constant_Q_at_eta0_Q0_zero": true,
     "log_scan_at_T_1e_12": [
       {
         "QH_at_1e_12": 9.99999999999e-25,
@@ -136,8 +137,11 @@
     "R_cross_at_r1_eta_to_1": "3/4",
     "R_cross_exact": "(eta_cs**2 - 1)**2*(3*eta_cs**2*r_sym - 4*eta_cs*r_sym**(3/2) - 2*eta_cs*sqrt(r_sym) + r_sym**2 + 2*r_sym)/((eta_cs**4 - 2*eta_cs**2 + 1)*(-2*eta_cs*sqrt(r_sym) + r_sym + 1)**2)",
     "R_cross_exceeds_1_possible": false,
+    "R_cross_lower_bound_eta_nonpos": "0 (strictly 0 < R_cross < 1 for all eta <= 0, r > 0)",
+    "R_cross_sharp_lower_bound_eta_pos": "(-3*eta_p**2 - 2*sqrt(1 - eta_p**2) + 2)/(4 - 4*eta_p**2)",
     "R_esc_series_r_1_2sqrtT_eta_1_T": "11/(27*sqrt(Tv)) - 1/(9*Tv) + 67/108 + 2917*Tv/11664 - 47*sqrt(Tv)/972 - 665*Tv**(3/2)/1296 + O(Tv**2)",
     "R_test_lim_r_1_c_sqrtT_eta_1_d_T": "-oo",
+    "cauchy_schwarz_corollary": "1 - R_cross < 1/(1 - eta^2), i.e., R_cross > -eta^2/(1 - eta^2)",
     "equiv_4x4_vs_2x2_verified": true,
     "eta1_minus_T_Q1_QH": "2*Tv*(2 - Tv)/3",
     "eta1_minus_T_Q1_dsxy": "3/(Tv**2*(Tv**2 - 4*Tv + 4))",
@@ -148,9 +152,61 @@
       "eta": 0.5,
       "r": 4.0
     },
+    "no_go_hypotheses": "At fixed Q != 0 with rho_xx = rho_0 + a*T + o(T) (rho_0 >= 0, a > 0), Q_H = Q_0 + b*T^2 + o(T^2) (b != 0), and Q_H(0) = Q_0 = 0, no SPD 4x4 memory matrix exists under EITHER: (H1) same-sign Hall response Q_H(T)/Q > 0 for small T > 0 (i.e. b/Q > 0), since R_cross -> +oo > 1 even if |eta| -> 1-; OR (H2) uniform Cauchy-Schwarz stability margin sup_{T->0+} |eta(T)| <= eta_max < 1 (for either sign of b), since |R_cross| is bounded while |Q*rho_xx/Q_H| -> +oo.",
     "one_minus_R_cross_factored": "(eta_cs**2*r_sym - 2*eta_cs*sqrt(r_sym) + 1)/(2*eta_cs*sqrt(r_sym) - r_sym - 1)**2",
+    "reconciliation_with_T3_case_B": "Both the reviewer witness (Q=1, sQ=1/T, r=(1+sqrt(T))^2, eta=1-T -> rho_xx~(2/3)T, Q_H~-6T^2) and Theorem 3 Case B (q=(2,-1), q_tot=1 -> rho_xx~4T, Q_H~-2T^2) evade the no-go by the exact same two mechanisms: (a) Hall sign reversal Q_H/Q < 0 (so R_cross -> -oo < 1) and (b) asymptotically singular M (1-eta^2 -> 0, lambda_min(M_sym) = Theta(T^2)), with T_min(B) ~ |B|^{1/2} and T^{3/2} subleading term in rho_xx.",
+    "reviewer_counterexample_witness": {
+      "Q_H_leading": "-6*T^2 + O(T^(5/2))",
+      "R_cross_leading": "-1/(9*T) + O(T^(-1/2))",
+      "T_min_B_scaling": "|B|^{1/2} (from Im(det M_2) ~ -B*kx^2/T balancing Re(det M_2) ~ 2*kx^2*T)",
+      "det_M_sym_over_kx2": "(1 - (s_t**2 - 1)**2)/(s_t + 1)**2",
+      "direct_4x4_finite_B_samples": [
+        {
+          "B": 1e-09,
+          "QH_over_minus_6_T2": 1.5388333092007438,
+          "R_cross": -6.735351562389401,
+          "T": 0.01,
+          "lambda_min_M_sym_over_2T2": 0.8222474474340078,
+          "rho_over_2_3_T": 0.9328125000043874
+        },
+        {
+          "B": 1e-13,
+          "QH_over_minus_6_T2": 1.0282192506531458,
+          "R_cross": -1073.4068352142665,
+          "T": 0.0001,
+          "lambda_min_M_sym_over_2T2": 0.9802470249970494,
+          "rho_over_2_3_T": 0.9933278145749801
+        },
+        {
+          "B": 1e-17,
+          "QH_over_minus_6_T2": 1.0026815663281767,
+          "R_cross": -110740.07401526692,
+          "T": 1e-06,
+          "lambda_min_M_sym_over_2T2": 0.9980024970025,
+          "rho_over_2_3_T": 0.9993332778203345
+        },
+        {
+          "B": 1e-21,
+          "QH_over_minus_6_T2": 1.0002668150827043,
+          "R_cross": -11107406.74061153,
+          "T": 1e-08,
+          "lambda_min_M_sym_over_2T2": 0.9998000249970003,
+          "rho_over_2_3_T": 0.9999333327833693
+        }
+      ],
+      "exact_rho_xx": "s_t**2*(2 - s_t**2)/(2*s_t + 3)",
+      "params": "Q=1, sigma_Q=1/T, r=(1+sqrt(T))^2, gamma_m=T/(1+sqrt(T))^2, eta=1-T, m_pn=(1-T)/(1+sqrt(T))",
+      "rho_xx_leading": "(2/3)*T - (4/9)*T^(3/2) + O(T^2)",
+      "spd_for_T_in": "(0, 2)"
+    },
+    "rho0_pos_Q0_zero_negative_QH_witness": {
+      "Q_H_series": "-9*Tv**2 + O(Tv**3)",
+      "params": "Q=1, sigma_Q=(2/3)/(1+2T), r=(1+T)^2, eta=1-T^2",
+      "rho_xx_series": "1 + 4*Tv/3 + O(Tv**2)",
+      "spd_for_T_in": "(0, sqrt(2))"
+    },
     "sxx0_dimensionless": "(2*eta_cs*sqrt(r_sym) - r_sym - 1)/(eta_cs**2 - 1)"
   },
   "theorem": "T4",
-  "title": "6x6 Lucas-Sachdev memory matrix, non-zero cross-dissipation M_{P, dn}, log-MFL crossover, and Hartnoll-Karch QCP scaling line"
+  "title": "6x6 Lucas-Sachdev memory matrix, non-perturbative cross-dissipation M_{P, dn} bounds & counterexample, log-MFL crossover, and Hartnoll-Karch QCP scaling line"
 }

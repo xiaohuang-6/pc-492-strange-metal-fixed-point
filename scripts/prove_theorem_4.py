@@ -276,16 +276,117 @@ def verify_nonzero_cross_dissipation_4x4() -> dict:
     # Wait: evaluate R_cross at r = 1 + 2 sqrt(T), eta = 1 - T -> test Tv = 1e-4, 1e-8!
     R_esc_series = sp.series(R_cross.subs({r_sym: 1 + 2 * sp.sqrt(Tv), eta_cs: 1 - Tv}), Tv, 0, 2)
     # Check ALSO whether 1 - R_cross can be negative anywhere in |eta| < 1, r > 0!
-    # Let x = sqrt(r) > 0, check numerator of R_cross - 1!
+    # Let x = sqrt(r) > 0, check 1 - R_cross = g(x)^2 with g(x) = (1 - eta*x)/(1 - 2*eta*x + x^2) >= 0:
     x_p = sp.symbols("x_p", positive=True)
     R_xe = sp.simplify(R_cross.subs({r_sym: x_p**2}))
-    # Check sign of 1 - R_cross at r=1, eta=0.99:
+    g_xe = (1 - eta_cs * x_p) / (1 - 2 * eta_cs * x_p + x_p**2)
+    G.require(sp.simplify((1 - R_xe) - g_xe**2) == 0, "1 - R_cross = g(x)^2")
+    gp_num = sp.factor(sp.numer(sp.together(sp.diff(g_xe, x_p))))
+    G.require(sp.simplify(gp_num - (eta_cs * x_p**2 - 2 * x_p + eta_cs)) == 0, "g'(x) numerator")
+    # Exact sharp global lower bound for eta in (0, 1) attained at x_- = (1 - sqrt(1 - eta^2)) / eta:
+    eta_p = sp.symbols("eta_p", positive=True)
+    root_1mp = sp.sqrt(1 - eta_p**2)
+    x_minus = (1 - root_1mp) / eta_p
+    g_xminus = sp.simplify(g_xe.subs({eta_cs: eta_p, x_p: x_minus}))
+    G.require(sp.simplify(g_xminus - (1 + root_1mp) / (2 * root_1mp)) == 0, f"g(x_-)={g_xminus}")
+    R_min_expr = sp.simplify(1 - g_xminus**2)
+    R_min_expected = (2 - 3 * eta_p**2 - 2 * root_1mp) / (4 * (1 - eta_p**2))
+    G.require(sp.simplify(R_min_expr - R_min_expected) == 0, f"R_min={R_min_expr}")
+    # Verify exact Cauchy-Schwarz upper bound 1 - R_cross < 1 / (1 - eta^2), i.e., R_cross > -eta^2/(1-eta^2):
+    cs_margin_diff = sp.simplify(1 / (1 - eta_p**2) - g_xminus**2)
+    G.require(sp.simplify(cs_margin_diff - (2 - 2 * root_1mp + eta_p**2) / (4 * (1 - eta_p**2))) == 0, "CS bound")
+    # Numerically verify R_min(eta) and check grid stays inside [R_min(eta), 1] (and > 0 for eta <= 0)
+    for ev in [-0.99, -0.5, 0.0, 0.5, 0.9, 0.99]:
+        rmin_ev = float(R_min_expected.subs(eta_p, abs(ev))) if ev > 0 else 0.0
+        for rv in [0.05, 0.25, 0.5, 0.75, 0.9, 1.0, 1.1, 2.0, 4.0, 10.0]:
+            val = float(R_cross.subs({r_sym: rv, eta_cs: ev}))
+            G.require(val <= 1.0 + 1e-12, f"R_cross > 1 at r={rv}, eta={ev}: {val}")
+            G.require(val >= rmin_ev - 1e-12, f"R_cross < R_min at r={rv}, eta={ev}: {val} < {rmin_ev}")
+        if ev > 0:
+            xm_ev = (1.0 - mp.sqrt(1 - mp.mpf(str(ev)) ** 2)) / mp.mpf(str(ev))
+            r_at_xm = float(R_xe.subs({eta_cs: ev, x_p: float(xm_ev)}))
+            G.require(abs(r_at_xm - rmin_ev) < 1e-10, f"R_min sharpness failed at eta={ev}: {r_at_xm} vs {rmin_ev}")
+
+    # Reviewer counterexample witness (contradicts any unconditional no-go at constant Q!):
+    # Q = 1, sQ = 1/T, r = (1 + sqrt(T))^2 (so gm = T/(1+sqrt(T))^2), eta = 1 - T (so mpn = (1-T)/(1+sqrt(T)))
+    s_t = sp.symbols("s_t", positive=True)  # s_t = sqrt(T)
+    subs_rev = {sQ: 1 / s_t**2, gm: s_t**2 / (1 + s_t) ** 2, Q: 1, mpn: (1 - s_t**2) / (1 + s_t)}
+    sxx_rev = sp.simplify(sxx0.subs(subs_rev))
+    dsxy_rev = sp.simplify(dsxy0.subs(subs_rev))
+    rho_rev = sp.simplify(1 / sxx_rev)
+    QH_rev = sp.simplify(sxx_rev / dsxy_rev)
+    R_rev = sp.simplify(rho_rev / QH_rev)
+    rho_rev_expected = s_t**2 * (2 - s_t**2) / (3 + 2 * s_t)
+    G.require(sp.simplify(rho_rev - rho_rev_expected) == 0, f"rev rho mismatch: {rho_rev}")
+    rho_rev_ser = sp.series(rho_rev, s_t, 0, 5)
+    QH_rev_ser = sp.series(QH_rev, s_t, 0, 6)
+    R_rev_ser = sp.series(R_rev, s_t, 0, 1)
+    G.require(sp.simplify(rho_rev_ser.coeff(s_t, 2) - sp.Rational(2, 3)) == 0, f"rev rho ~ (2/3)T: {rho_rev_ser}")
+    G.require(sp.simplify(QH_rev_ser.coeff(s_t, 4) - (-6)) == 0, f"rev QH ~ -6T^2: {QH_rev_ser}")
+    G.require(sp.simplify(R_rev_ser.coeff(s_t, -2) - sp.Rational(-1, 9)) == 0, f"rev R ~ -1/(9T): {R_rev_ser}")
+    # Check M_sym positive definiteness (at kx = 1) for 0 < T < 2: det = T*(2-T)/(1+sqrt(T))^2 > 0!
+    det_rev = sp.simplify((sQ * gm - mpn**2).subs(subs_rev))
+    G.require(sp.simplify(det_rev - s_t**2 * (2 - s_t**2) / (1 + s_t) ** 2) == 0, f"rev det={det_rev}")
+    # 80-dps direct full 4x4 real matrix solve at finite B = 1e-5 * T^2 and kx = 1!
+    rev_samples = []
+    for kexp in [2, 4, 6, 8]:
+        Tv_n = mp.mpf(10) ** (-kexp)
+        sv = mp.sqrt(Tv_n)
+        sQv = 1 / Tv_n
+        gmv = Tv_n / (1 + sv) ** 2
+        mpnv = (1 - Tv_n) / (1 + sv)
+        # Verify M_sym 2x2 eigenvalues > 0 strictly
+        tr_m = sQv + gmv
+        det_m = Tv_n * (2 - Tv_n) / (1 + sv) ** 2
+        lmin_m = (2 * det_m) / (tr_m + mp.sqrt(tr_m**2 - 4 * det_m))
+        G.require(det_m > 0 and lmin_m > 0, "rev witness M_sym not SPD")
+        Bv = mp.mpf("1e-5") * Tv_n**2
+        m4_num = mp.matrix([
+            [sQv, 0, mpnv, -Bv * sQv],
+            [0, sQv, Bv * sQv, mpnv],
+            [mpnv, -Bv * sQv, gmv, -Bv],
+            [Bv * sQv, mpnv, Bv, gmv],
+        ])
+        rhs_x = mp.matrix([sQv, 0, 1, 0])
+        sol_4 = mp.lu_solve(m4_num, rhs_x)
+        sxx_4n = sQv * sol_4[0] + sol_4[2]
+        # Hall conductivity sxy = chi_Jx^T m4^{-1} chi_Jy = -(sQv * sol_4[1] + sol_4[3])
+        sxy_4n = -(sQv * sol_4[1] + sol_4[3])
+        rho_4n = sxx_4n / (sxx_4n**2 + sxy_4n**2)
+        QH_4n = Bv * sxx_4n / sxy_4n
+        rev_samples.append({
+            "T": float(Tv_n),
+            "B": float(Bv),
+            "rho_over_2_3_T": float(rho_4n / (mp.mpf(2) / 3 * Tv_n)),
+            "QH_over_minus_6_T2": float(QH_4n / (-6 * Tv_n**2)),
+            "lambda_min_M_sym_over_2T2": float(lmin_m / (2 * Tv_n**2)),
+            "R_cross": float(rho_4n / QH_4n),
+        })
+        if kexp >= 6:
+            G.require(abs(rho_4n / (mp.mpf(2) / 3 * Tv_n) - 1) < mp.mpf("1e-2"), "rev witness rho")
+            G.require(abs(QH_4n / (-6 * Tv_n**2) - 1) < mp.mpf("1e-2"), "rev witness QH")
+            G.require(abs(lmin_m / (2 * Tv_n**2) - 1) < mp.mpf("1e-2"), "rev witness lmin")
+
+    # Also verify rho_0 > 0, Q_0 = 0, Q_H ~ -9*T^2 witness (Q=1, sQ=(2/3)/(1+2T), r=(1+T)^2, eta=1-T^2):
+    subs_r0 = {sQ: sp.Rational(2, 3) / (1 + 2 * Tv), gm: sp.Rational(3, 2) * (1 + 2 * Tv) / (1 + Tv) ** 2, Q: 1, mpn: (1 - Tv**2) / (1 + Tv)}
+    rho_r0 = sp.simplify(1 / sxx0.subs(subs_r0))
+    QH_r0 = sp.simplify(sxx0.subs(subs_r0) / dsxy0.subs(subs_r0))
+    rho_r0_ser = sp.series(rho_r0, Tv, 0, 2)
+    QH_r0_ser = sp.series(QH_r0, Tv, 0, 3)
+    G.require(rho_r0_ser.coeff(Tv, 0) == 1 and rho_r0_ser.coeff(Tv, 1) == sp.Rational(4, 3), f"rho0 witness rho={rho_r0_ser}")
+    G.require(QH_r0_ser.coeff(Tv, 0) == 0 and QH_r0_ser.coeff(Tv, 2) == -9, f"rho0 witness QH={QH_r0_ser}")
+    G.require(sp.simplify((sQ * gm - mpn**2).subs(subs_r0) - Tv**2 * (2 - Tv**2) / (1 + Tv) ** 2) == 0, "rho0 witness SPD")
+
+    # Check exact value at r=1, eta=0.99:
     val_r1_099 = float(R_cross.subs({r_sym: 1, eta_cs: 0.99}))
     return {
         "equiv_4x4_vs_2x2_verified": True,
         "sxx0_dimensionless": str(sxx0_d),
         "R_cross_exact": str(R_cross),
         "one_minus_R_cross_factored": str(one_minus_R),
+        "R_cross_sharp_lower_bound_eta_pos": str(R_min_expected),
+        "R_cross_lower_bound_eta_nonpos": "0 (strictly 0 < R_cross < 1 for all eta <= 0, r > 0)",
+        "cauchy_schwarz_corollary": "1 - R_cross < 1/(1 - eta^2), i.e., R_cross > -eta^2/(1 - eta^2)",
         "LS_eq83_linear_eta_match": True,
         "max_R_cross_on_grid": max_R,
         "max_R_cross_point": {"r": max_point[0], "eta": max_point[1]},
@@ -293,6 +394,35 @@ def verify_nonzero_cross_dissipation_4x4() -> dict:
         "R_cross_at_r05_eta_to_1": str(R_r05_lim),
         "R_cross_at_r1_eta_099": val_r1_099,
         "R_cross_exceeds_1_possible": bool(max_R > 1.0),
+        "no_go_hypotheses": (
+            "At fixed Q != 0 with rho_xx = rho_0 + a*T + o(T) (rho_0 >= 0, a > 0), Q_H = Q_0 + b*T^2 + o(T^2) (b != 0), "
+            "and Q_H(0) = Q_0 = 0, no SPD 4x4 memory matrix exists under EITHER: "
+            "(H1) same-sign Hall response Q_H(T)/Q > 0 for small T > 0 (i.e. b/Q > 0), since R_cross -> +oo > 1 even if |eta| -> 1-; OR "
+            "(H2) uniform Cauchy-Schwarz stability margin sup_{T->0+} |eta(T)| <= eta_max < 1 (for either sign of b), since |R_cross| is bounded while |Q*rho_xx/Q_H| -> +oo."
+        ),
+        "reconciliation_with_T3_case_B": (
+            "Both the reviewer witness (Q=1, sQ=1/T, r=(1+sqrt(T))^2, eta=1-T -> rho_xx~(2/3)T, Q_H~-6T^2) and "
+            "Theorem 3 Case B (q=(2,-1), q_tot=1 -> rho_xx~4T, Q_H~-2T^2) evade the no-go by the exact same two mechanisms: "
+            "(a) Hall sign reversal Q_H/Q < 0 (so R_cross -> -oo < 1) and (b) asymptotically singular M (1-eta^2 -> 0, lambda_min(M_sym) = Theta(T^2)), "
+            "with T_min(B) ~ |B|^{1/2} and T^{3/2} subleading term in rho_xx."
+        ),
+        "reviewer_counterexample_witness": {
+            "params": "Q=1, sigma_Q=1/T, r=(1+sqrt(T))^2, gamma_m=T/(1+sqrt(T))^2, eta=1-T, m_pn=(1-T)/(1+sqrt(T))",
+            "spd_for_T_in": "(0, 2)",
+            "exact_rho_xx": str(rho_rev_expected),
+            "rho_xx_leading": "(2/3)*T - (4/9)*T^(3/2) + O(T^2)",
+            "Q_H_leading": "-6*T^2 + O(T^(5/2))",
+            "R_cross_leading": "-1/(9*T) + O(T^(-1/2))",
+            "det_M_sym_over_kx2": str(det_rev),
+            "T_min_B_scaling": "|B|^{1/2} (from Im(det M_2) ~ -B*kx^2/T balancing Re(det M_2) ~ 2*kx^2*T)",
+            "direct_4x4_finite_B_samples": rev_samples,
+        },
+        "rho0_pos_Q0_zero_negative_QH_witness": {
+            "params": "Q=1, sigma_Q=(2/3)/(1+2T), r=(1+T)^2, eta=1-T^2",
+            "rho_xx_series": str(rho_r0_ser),
+            "Q_H_series": str(QH_r0_ser),
+            "spd_for_T_in": "(0, sqrt(2))",
+        },
         "eta1_minus_T_Q1_sxx": str(sxx_esc),
         "eta1_minus_T_Q1_dsxy": str(dsxy_esc),
         "eta1_minus_T_Q1_rho": str(rho_esc),
@@ -347,7 +477,8 @@ def verify_critical_boson_log_memory_matrix() -> dict:
     #   Check exact ratio: Q(T) * rho_xx / Q_H ~ T^1 * T^1 / T^2 = const in (0, 1) iff s_diss ~ s_Q ~ T^{-1} => Gamma(T) ~ T^3!
     #   Wait: check if Gamma(T) ~ T^2 ln^{-1}(1/T) works? No, T^{a_q} / Gamma ~ T^2 with a_q = 1 => Gamma ~ T^3!
     return {
-        "log_MFL_cannot_evade_constant_Q": True,
+        "log_MFL_cannot_evade_constant_Q_at_eta0_Q0_zero": True,
+        "extra_hypotheses": "eta = 0 (so 0 < Q*rho_xx/Q_H < 1 forces Q_H/Q > 0), fixed Q != 0, and Q_H(0) = 0",
         "log_scan_at_T_1e_12": log_scan,
         "vanishing_Q_escape": {
             "required_Q_scaling": "Q(T) ~ T^{a_q} with a_q >= 1",
@@ -437,7 +568,7 @@ def verify_hartnoll_karch_qcp_scaling() -> dict:
 def main() -> None:
     res = {
         "theorem": "T4",
-        "title": "6x6 Lucas-Sachdev memory matrix, non-zero cross-dissipation M_{P, dn}, log-MFL crossover, and Hartnoll-Karch QCP scaling line",
+        "title": "6x6 Lucas-Sachdev memory matrix, non-perturbative cross-dissipation M_{P, dn} bounds & counterexample, log-MFL crossover, and Hartnoll-Karch QCP scaling line",
         "lucas_sachdev_6x6": verify_lucas_sachdev_6x6(),
         "nonzero_cross_dissipation": verify_nonzero_cross_dissipation_4x4(),
         "critical_boson_log": verify_critical_boson_log_memory_matrix(),
@@ -450,6 +581,9 @@ def main() -> None:
     print("  Cross-diss max R:", f"{res['nonzero_cross_dissipation']['max_R_cross_on_grid']:.6f}",
           "at", res["nonzero_cross_dissipation"]["max_R_cross_point"])
     print("  Cross-diss R(r=1, eta->1):", res["nonzero_cross_dissipation"]["R_cross_at_r1_eta_to_1"])
+    print("  Reviewer witness (T=1e-8) rho/(2T/3), QH/(-6T^2):",
+          res["nonzero_cross_dissipation"]["reviewer_counterexample_witness"]["direct_4x4_finite_B_samples"][-1]["rho_over_2_3_T"],
+          res["nonzero_cross_dissipation"]["reviewer_counterexample_witness"]["direct_4x4_finite_B_samples"][-1]["QH_over_minus_6_T2"])
     print("  HK solution:", res["hartnoll_karch"]["hk_solution"])
 
 
