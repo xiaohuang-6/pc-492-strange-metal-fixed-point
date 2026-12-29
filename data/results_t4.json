@@ -1,0 +1,156 @@
+{
+  "critical_boson_log": {
+    "log_MFL_cannot_evade_constant_Q": true,
+    "log_scan_at_T_1e_12": [
+      {
+        "QH_at_1e_12": 9.99999999999e-25,
+        "p_log_sQ": 0,
+        "q_log_sd": 0,
+        "r_at_1e_12": 1000000000000.0,
+        "ratio_at_1e_12": 1.0,
+        "rho_at_1e_12": 9.99999999999e-25
+      },
+      {
+        "QH_at_1e_12": 9.999999999999637e-25,
+        "p_log_sQ": 1,
+        "q_log_sd": 0,
+        "r_at_1e_12": 27631021115928.547,
+        "ratio_at_1e_12": 1.0,
+        "rho_at_1e_12": 9.999999999999637e-25
+      },
+      {
+        "QH_at_1e_12": 2.7631021115165074e-23,
+        "p_log_sQ": 0,
+        "q_log_sd": 1,
+        "r_at_1e_12": 36191206825.27099,
+        "ratio_at_1e_12": 1.0,
+        "rho_at_1e_12": 2.7631021115165074e-23
+      },
+      {
+        "QH_at_1e_12": 7.634733273259978e-22,
+        "p_log_sQ": 0,
+        "q_log_sd": 2,
+        "r_at_1e_12": 1309803451.469541,
+        "ratio_at_1e_12": 1.0,
+        "rho_at_1e_12": 7.634733273259978e-22
+      },
+      {
+        "QH_at_1e_12": 2.1095547628792872e-20,
+        "p_log_sQ": 1,
+        "q_log_sd": 3,
+        "r_at_1e_12": 1309803451.469541,
+        "ratio_at_1e_12": 1.0,
+        "rho_at_1e_12": 2.1095547628792872e-20
+      },
+      {
+        "QH_at_1e_12": 1.5912596843941745e-17,
+        "p_log_sQ": -2,
+        "q_log_sd": 5,
+        "r_at_1e_12": 81.32451028814027,
+        "ratio_at_1e_12": 0.9998524491593869,
+        "rho_at_1e_12": 1.5910248926901085e-17
+      }
+    ],
+    "vanishing_Q_escape": {
+      "at_a_q_eq_1_required_Gamma": "Gamma(T) = M^{-1} Q(T)^2 / s_diss ~ T^3 (NOT T^2!)",
+      "at_a_q_eq_1_required_s_diss": "s_diss ~ T^{-1} (same order as s_Q ~ T^{-1})",
+      "at_a_q_eq_1_with_Gamma_T2_gives_QH": "T^1 (fails T^2)",
+      "required_Q_scaling": "Q(T) ~ T^{a_q} with a_q >= 1"
+    }
+  },
+  "hartnoll_karch": {
+    "cv_positive_condition_z_gt_0": "z > 2/3",
+    "footnote3_ph_symmetric": {
+      "B_dim_over_z": "3/2",
+      "L_H": "1",
+      "MR_B2_T_exp": "-3",
+      "rho_xx": "1"
+    },
+    "hk_observables": {
+      "B_dim_over_z": "2",
+      "L_H": "1",
+      "MR_B2_T_exp": "-4",
+      "Nernst_nu": "-3/2",
+      "Seebeck_S": "1/2",
+      "alpha_xx": "-1/2",
+      "alpha_xy_over_B": "-5/2",
+      "charge_density_n": "1",
+      "cot_theta_H": "2",
+      "kappa_xx": "1",
+      "kappa_xy_over_B": "-1",
+      "mag_susc_chi": "-3/2",
+      "rho_xx": "1",
+      "sigma_xx": "-1",
+      "sigma_xy_over_B": "-3",
+      "specific_heat_c": "3/2",
+      "spin_Delta_q_exp": "-10/3",
+      "spin_tau_eff_T_exp": "0"
+    },
+    "hk_solution": {
+      "Ph": "-2/3",
+      "th": "0",
+      "z": "4/3"
+    },
+    "one_param_line": {
+      "Phi": "2 - 2*z",
+      "theta": "4 - 3*z"
+    },
+    "one_param_line_observables": {
+      "B_dim_over_z": "2",
+      "L_H": "4 - 4/z",
+      "MR_B2_T_exp": "-4",
+      "Nernst_nu": "-2/z",
+      "Seebeck_S": "2 - 2/z",
+      "alpha_xx": "(z - 2)/z",
+      "alpha_xy_over_B": "(-z - 2)/z",
+      "charge_density_n": "1",
+      "cot_theta_H": "2",
+      "kappa_xx": "4 - 4/z",
+      "kappa_xy_over_B": "2 - 4/z",
+      "mag_susc_chi": "-2/z",
+      "rho_xx": "1",
+      "sigma_xx": "-1",
+      "sigma_xy_over_B": "-3",
+      "specific_heat_c": "3 - 2/z",
+      "spin_Delta_q_exp": "-z - 2",
+      "spin_tau_eff_T_exp": "0"
+    },
+    "universal_line_Tmin_B": "|B|^{1/2} (since [B]/[T] = 2 for all z)",
+    "universal_line_charge_density": "n(T) ~ T^1 (vanishes as T -> 0+; does NOT keep n(0) != 0)"
+  },
+  "lucas_sachdev_6x6": {
+    "eq6_exact_match": true,
+    "eq76_exact_match": true,
+    "eq78_exact_match": false,
+    "eq78a_exact_match": true,
+    "eq78b_kap_xy_at_unit_point": -0.5,
+    "eq78b_printed_at_unit_point": 0.5,
+    "eq78b_sign_flipped_vs_eq71": true,
+    "heat_decouples_from_sigma": true,
+    "open_circuit_kappa_xy_zero_condition": "alpha_Q * Q == sigma_Q * S"
+  },
+  "nonzero_cross_dissipation": {
+    "LS_eq83_linear_eta_match": true,
+    "R_cross_at_r05_eta_to_1": "(11/4 - 2*sqrt(2))/(3/2 - sqrt(2))**2",
+    "R_cross_at_r1_eta_099": 0.7499999999993591,
+    "R_cross_at_r1_eta_to_1": "3/4",
+    "R_cross_exact": "(eta_cs**2 - 1)**2*(3*eta_cs**2*r_sym - 4*eta_cs*r_sym**(3/2) - 2*eta_cs*sqrt(r_sym) + r_sym**2 + 2*r_sym)/((eta_cs**4 - 2*eta_cs**2 + 1)*(-2*eta_cs*sqrt(r_sym) + r_sym + 1)**2)",
+    "R_cross_exceeds_1_possible": false,
+    "R_esc_series_r_1_2sqrtT_eta_1_T": "11/(27*sqrt(Tv)) - 1/(9*Tv) + 67/108 + 2917*Tv/11664 - 47*sqrt(Tv)/972 - 665*Tv**(3/2)/1296 + O(Tv**2)",
+    "R_test_lim_r_1_c_sqrtT_eta_1_d_T": "-oo",
+    "equiv_4x4_vs_2x2_verified": true,
+    "eta1_minus_T_Q1_QH": "2*Tv*(2 - Tv)/3",
+    "eta1_minus_T_Q1_dsxy": "3/(Tv**2*(Tv**2 - 4*Tv + 4))",
+    "eta1_minus_T_Q1_rho": "Tv*(2 - Tv)/2",
+    "eta1_minus_T_Q1_sxx": "-2/(Tv*(Tv - 2))",
+    "max_R_cross_on_grid": 1.0,
+    "max_R_cross_point": {
+      "eta": 0.5,
+      "r": 4.0
+    },
+    "one_minus_R_cross_factored": "(eta_cs**2*r_sym - 2*eta_cs*sqrt(r_sym) + 1)/(2*eta_cs*sqrt(r_sym) - r_sym - 1)**2",
+    "sxx0_dimensionless": "(2*eta_cs*sqrt(r_sym) - r_sym - 1)/(eta_cs**2 - 1)"
+  },
+  "theorem": "T4",
+  "title": "6x6 Lucas-Sachdev memory matrix, non-zero cross-dissipation M_{P, dn}, log-MFL crossover, and Hartnoll-Karch QCP scaling line"
+}

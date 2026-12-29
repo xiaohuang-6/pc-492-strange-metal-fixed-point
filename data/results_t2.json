@@ -1,0 +1,84 @@
+{
+  "charged_hsv": {
+    "all_irrel_B_insulating": true,
+    "exp_mix_marginal_charge": 0,
+    "grid_valid_irrel_B_points": 152,
+    "grid_valid_points": 864,
+    "m1_formula": "4*a*(a + d)/((a - 3*d)*(a + d) + 4)",
+    "max_m1_on_irrel_B_grid": -0.010178117048346057,
+    "rho_and_cot_have_same_exponent": true,
+    "sample_points": [
+      {
+        "alpha": -0.1,
+        "delta": 0.2,
+        "m1": -0.010178117048346057
+      },
+      {
+        "alpha": -0.2,
+        "delta": 0.3,
+        "m1": -0.0205655526992288
+      },
+      {
+        "alpha": -0.1,
+        "delta": 0.3,
+        "m1": -0.02105263157894737
+      },
+      {
+        "alpha": -0.3,
+        "delta": 0.4,
+        "m1": -0.031168831168831162
+      },
+      {
+        "alpha": -0.2,
+        "delta": 0.4,
+        "m1": -0.04301075268817205
+      }
+    ]
+  },
+  "general_ned": {
+    "alpha2_bound_in_DBI": "alpha_2 = Z_2^2 E_r^2 in [0, 1)",
+    "exact_dsxy_ned": "C*Er**3*L1**3/(Y**2*k**4) + 2*Er*L1**2/(Y*k**2) + Er*L22/C",
+    "exact_identity_1_minus_R_NED": "c_s^2 / (1 + r)^2",
+    "exact_ratio_R_NED": "(alpha2 + r*(r + 2))/(r + 1)**2",
+    "exact_sxx_ned": "C*Er**2*L1**2/(Y*k**2) + L1",
+    "exact_transverse_cs2": "1 - alpha2",
+    "linear_maxwell_ef_crosscheck": true,
+    "probe_dbi_ef_crosscheck": true,
+    "pure_K_I1_reduces_to_EMDA": true,
+    "universal_bound_when_stable": "0 <= q * rho_xx(T, 0) / Q_H(T) < 1 (for all r >= 0 and all alpha_2 < 1, i.e., c_s^2 > 0)"
+  },
+  "linear_emda": {
+    "clean_limit_T0": "oo",
+    "exact_ratio_identity": "1 - 1/(1 + r)^2",
+    "locked_T1_slope_ratio_at_u0_half": -0.05719095841793664,
+    "locked_T1_slope_ratio_diss_over_ccs": "(-u0 - 2*sqrt(1 - u0) + 2)/(u0 - 2)",
+    "range_strictly_inside": [
+      0,
+      1
+    ],
+    "required_q_T_exponent_if_rhoT_QHT2": ">= 1",
+    "rho0_pos_Q0_zero_limit_T0": "oo",
+    "sample_u_values": {
+      "0.01": 0.019703950593079108,
+      "0.1": 0.17355371900826447,
+      "1.0": 0.75,
+      "10.0": 0.9917355371900827,
+      "100.0": 0.9999019703950592
+    }
+  },
+  "probe_dbi": {
+    "cp_odd_S_gives_QH_limit": 0,
+    "eq645_QH_scaling": "T^1 (since r = sigma_diss/sigma_ccs = const)",
+    "eq645_a": "(-2*th - z + 4)/kp",
+    "eq645_b": "(th + z - 2)/kp",
+    "eq645_lambda2_forced_zero": 0,
+    "exact_dbi_ratio_identity": "r^2 / (1 + r^2)",
+    "matrix_inversion_matches_eq312_313": true,
+    "range_strictly_inside": [
+      0,
+      1
+    ]
+  },
+  "theorem": "T2",
+  "title": "Universal no-go for linear-Maxwell EMDA, charged HSV, probe DBI, and gradient-stable nonlinear electrodynamics L(I_1, I_2)"
+}

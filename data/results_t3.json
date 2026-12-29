@@ -1,0 +1,144 @@
+{
+  "case_b_and_c": {
+    "case_b_nonanalytic_tilt": {
+      "QH_leading": "-2 T^2",
+      "T_min_B_scaling": "|B|^{1/2}",
+      "im_det_AB": "B*(-4*sqrt(T) + 2*T**2 - T - 2)",
+      "lambda_min_leading": "(4/5) T^2",
+      "q": [
+        2,
+        -1
+      ],
+      "q_tot": 1,
+      "re_det_AB": "2*B**2 + 4*T**(5/2) + T**3 + 4*T**2",
+      "rho_leading": "4 T",
+      "sigma_0": 0,
+      "table": [
+        {
+          "QH_over_minus2T2": 0.9483902345417189,
+          "Q_H": -0.00018967804690834378,
+          "T": 0.01,
+          "lambda_min": 8.151543312800836e-05,
+          "rayleigh_ratio_lhs_over_rhs": 0.2148784070077394,
+          "rho_over_4T": 1.0600961538461537,
+          "rho_xx": 0.04240384615384615
+        },
+        {
+          "QH_over_minus2T2": 0.9905642348385107,
+          "Q_H": -1.9811284696770215e-08,
+          "T": 0.0001,
+          "lambda_min": 8.015912379535273e-09,
+          "rayleigh_ratio_lhs_over_rhs": 0.20230672826689747,
+          "rho_over_4T": 1.0096211515393843,
+          "rho_xx": 0.0004038484606157537
+        },
+        {
+          "QH_over_minus2T2": 0.9990057390240594,
+          "Q_H": -1.998011478048119e-12,
+          "T": 1e-06,
+          "lambda_min": 8.001599120383549e-13,
+          "rayleigh_ratio_lhs_over_rhs": 0.20023906790066107,
+          "rho_over_4T": 1.000996246015016,
+          "rho_xx": 4.003984984060064e-06
+        },
+        {
+          "QH_over_minus2T2": 0.9999000574890025,
+          "Q_H": -1.9998001149780048e-16,
+          "T": 1e-08,
+          "lambda_min": 8.000159991200384e-17,
+          "rayleigh_ratio_lhs_over_rhs": 0.2000239906798979,
+          "rho_over_4T": 1.0000999624960014,
+          "rho_xx": 4.000399849984006e-08
+        },
+        {
+          "QH_over_minus2T2": 0.999990000574989,
+          "Q_H": -1.9999800011499782e-20,
+          "T": 1e-10,
+          "lambda_min": 8.000015999912e-21,
+          "rayleigh_ratio_lhs_over_rhs": 0.2000023999067999,
+          "rho_over_4T": 1.000009999624996,
+          "rho_xx": 4.000039998499984e-10
+        }
+      ]
+    },
+    "case_c_analytic_tilt": {
+      "QH_leading": "-(1/2) T^2",
+      "T_min_B_scaling": "|B|^{1/2}",
+      "im_det_AC": "B*T*(T**2 - T - 2)",
+      "lambda_min_leading": "(1/2) T^3",
+      "q": [
+        1,
+        -1
+      ],
+      "q_tot": 0,
+      "re_det_AC": "B**2 + T**5 + 2*T**4 + T**3",
+      "rho_leading": "T",
+      "sigma_0": 0,
+      "table": [
+        {
+          "QH_over_minus_halfT2": 1.015075376884422,
+          "Q_H": -5.0753768844221104e-05,
+          "T": 0.01,
+          "lambda_min": 5.049748774935644e-07,
+          "rho_over_T": 1.01,
+          "rho_xx": 0.0101
+        },
+        {
+          "QH_over_minus_halfT2": 1.000150007500375,
+          "Q_H": -5.000750037501875e-09,
+          "T": 0.0001,
+          "lambda_min": 5.00049997499875e-13,
+          "rho_over_T": 1.0001,
+          "rho_xx": 0.00010001
+        },
+        {
+          "QH_over_minus_halfT2": 1.00000150000075,
+          "Q_H": -5.00000750000375e-13,
+          "T": 1e-06,
+          "lambda_min": 5.0000049999975e-19,
+          "rho_over_T": 1.000001,
+          "rho_xx": 1.000001e-06
+        },
+        {
+          "QH_over_minus_halfT2": 1.0000000150000001,
+          "Q_H": -5.000000075e-17,
+          "T": 1e-08,
+          "lambda_min": 5.00000005e-25,
+          "rho_over_T": 1.00000001,
+          "rho_xx": 1.00000001e-08
+        },
+        {
+          "QH_over_minus_halfT2": 1.00000000015,
+          "Q_H": -5.00000000075e-21,
+          "T": 1e-10,
+          "lambda_min": 5.0000000005e-31,
+          "rho_over_T": 1.0000000001,
+          "rho_xx": 1.0000000001e-10
+        }
+      ]
+    },
+    "sharp_exponent_lp": {
+      "general_real_min_p": 2,
+      "general_real_unique_alpha": "1/2",
+      "real_analytic_integer_min_p": 3,
+      "real_analytic_min_alpha": 1
+    }
+  },
+  "rayleigh_and_case_a": {
+    "caveat_q_scale": "Requires constant fixed nonzero (q1, q2); if q1 = -q2 ~ T^{-1/2} (divergent compensated plasma) or M has non-equal-drag eigenvector tilt (Case B), the bound is evaded.",
+    "compensated_exact_ratio": "(g2 - g1) / (g1 + g2)",
+    "compensated_max_observed": 0.9999999800000003,
+    "compensated_sharp_K": 1.0,
+    "non_power_law_no_go": "For all g1,g2,g12>=0 and sigma_0>=0, |Q_H(T)| >= rho_xx(T) / K(q1,q2) universally (both compensated and uncompensated opposite-sign constant charges)!",
+    "uncompensated_2m1_corners": {
+      "g12_dom": 1.0,
+      "g1_dom": -1.0,
+      "g2_dom": 0.5
+    },
+    "uncompensated_2m1_fine_max": 0.9999821786589437,
+    "uncompensated_2m1_max_observed": 0.999999999999998,
+    "uncompensated_2m1_proven_K_bound": 12.0
+  },
+  "theorem": "T3",
+  "title": "Opposite-sign two-component hydrodynamic fluids: symmetric-drag no-go, non-analytic T^{1/2}-tilt saturation at lambda_min = Theta(T^2), and analytic O(T^3) threshold"
+}

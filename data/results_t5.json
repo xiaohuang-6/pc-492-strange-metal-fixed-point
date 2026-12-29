@@ -1,0 +1,91 @@
+{
+  "kubo_bastin": {
+    "I_xx_lorentz": "1/(2*pi*G_w)",
+    "I_xy_linear": "3*w_s/(8*pi**2*G_w**2)",
+    "I_xy_lorentz": "3/(8*pi**2*G_w**2)",
+    "I_xy_quad": "(G_w**2 + 3*w_s**2)/(8*pi**2*G_w**2)",
+    "MFL_asym_CS_ratio": 0.9644413448709704,
+    "MFL_asym_E1": 0.29436706071629004,
+    "MFL_asym_E2": 0.08984679772966482,
+    "MFL_even_CS_ratio": 0.9836946281201702,
+    "MFL_even_E1": 0.2863119842817403,
+    "MFL_even_E2": 0.08333333333333333,
+    "band_edge_d2_m2_p2_table": [
+      {
+        "QH_over_4pi2_3_T2": 1.001139193590029,
+        "T": 0.1,
+        "dsxy_times_T3": 0.052704495405144866,
+        "dsxy_times_T3_expected_ratio": 1.0006004196445946,
+        "rho_over_T_ln2inv": 0.9982627261440433,
+        "sxx_times_T": 0.6943534626774478,
+        "sxx_times_T_over_ln2": 1.0017402972288338
+      },
+      {
+        "QH_over_4pi2_3_T2": 1.0000119574336626,
+        "T": 0.01,
+        "dsxy_times_T3": 0.05267318620427966,
+        "dsxy_times_T3_expected_ratio": 1.0000060111546993,
+        "rho_over_T_ln2inv": 0.9999820316626271,
+        "sxx_times_T": 0.6931596354861289,
+        "sxx_times_T_over_ln2": 1.0000179686602397
+      },
+      {
+        "QH_over_4pi2_3_T2": 1.0000001201593571,
+        "T": 0.001,
+        "dsxy_times_T3": 0.05267287274579875,
+        "dsxy_times_T3_expected_ratio": 1.0000000601122858,
+        "rho_over_T_ln2inv": 0.9999998197283823,
+        "sxx_times_T": 0.6931473055147314,
+        "sxx_times_T_over_ln2": 1.0000001802716503
+      },
+      {
+        "QH_over_4pi2_3_T2": 1.0000000012021806,
+        "T": 0.0001,
+        "dsxy_times_T3": 0.052672869611175024,
+        "dsxy_times_T3_expected_ratio": 1.000000000601123,
+        "rho_over_T_ln2inv": 0.9999999981966965,
+        "sxx_times_T": 0.6931471818099001,
+        "sxx_times_T_over_ln2": 1.0000000018033035
+      }
+    ],
+    "general_exponent_locus": {
+      "diff": "p - 2",
+      "mu0": "p - 1",
+      "mu1": "2p - 3"
+    },
+    "hall_zero_asym_MFL_QH_scaling": "T^0 (constant)",
+    "hall_zero_even_MFL_QH_scaling": "T^{-1} (diverges)",
+    "isotropic_band_edge_solution": {
+      "d2_m_p": [
+        2,
+        2
+      ],
+      "m_eq_d": true,
+      "p_formula": "3 - 2/d",
+      "thermal_n_exponent": 1
+    },
+    "smooth_MFL_QH_scaling": "T^1 (strictly fails T^2)",
+    "smooth_mfl_table": [
+      {
+        "Q_H": 0.9042515264485412,
+        "Q_H_over_T": 90.42515264485412,
+        "T": 0.01,
+        "rho_xx": 0.03492693477392017
+      },
+      {
+        "Q_H": 0.009042515264485412,
+        "Q_H_over_T": 90.42515264485412,
+        "T": 0.0001,
+        "rho_xx": 0.00034926934773920167
+      },
+      {
+        "Q_H": 9.042515264485413e-05,
+        "Q_H_over_T": 90.42515264485412,
+        "T": 1e-06,
+        "rho_xx": 3.4926934773920166e-06
+      }
+    ]
+  },
+  "theorem": "T5",
+  "title": "Asymptotic T -> 0+ Kubo-Bastin scaling no-go for local MFL/NFL self-energies on smooth and Hall-zero Fermi surfaces, plus exact band-edge m=d locus"
+}

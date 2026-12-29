@@ -1,0 +1,288 @@
+{
+  "audit_schema": "pc-audit/1",
+  "checked_by_calculation": [
+    {
+      "claim": "Lambert-W argument prefactor inside W_0(C * k^4 / B^2) solving |delta d(r)| = 1",
+      "computed": 0.29750688019790644,
+      "flagged": true,
+      "id": "AUD-01",
+      "note": "Exact |delta d|=1 gives 4/(3 e^{3/2}) = 0.2975 vs Eq. (12) 64/3 = 21.333 (71.7x prefactor difference; |delta b|=1 gives 4 e^{3/2}/3 = 5.976; asymptotic B^{2/3} k^{-1/3} log^{1/3} scaling is unchanged because log absorbs O(1) factors).",
+      "rel_diff": 0.9860543649907231,
+      "rel_tol": 0.05,
+      "reported": 21.333333333333332,
+      "source": "arXiv:2611.22985v1 Eq. (12) vs Eq. (11)",
+      "status": "flagged"
+    },
+    {
+      "claim": "Exact count of nonzero linearized 4D EMDA EOM residuals for Eq. (S15)",
+      "computed": 0.0,
+      "flagged": false,
+      "id": "AUD-02",
+      "note": "Derived directly from 4D metric diag(-D, B, C, C) Christoffel/Ricci/dilaton EOMs in SymPy.",
+      "rel_diff": 0.0,
+      "rel_tol": 0.0,
+      "reported": 0.0,
+      "source": "arXiv:2611.22985v1 Eqs. (S12), (S14), (S15), (11)",
+      "status": "consistent"
+    },
+    {
+      "claim": "n_rho from rounded (gamma, delta, lambda) = (0.67, 0.34, -0.50) vs ideal 1.0",
+      "computed": 0.9922425952045134,
+      "flagged": true,
+      "id": "AUD-03",
+      "note": "Rounded (0.67, 0.34, -0.50) yields n_rho=0.99224, n_cot=1.98449, z=2.7010, theta=-1.3600; rounding drift is <1%.",
+      "rel_diff": 0.007757404795486589,
+      "rel_tol": 0.005,
+      "reported": 1.0,
+      "source": "arXiv:2611.22985v1 Fig. 4 caption & Eqs. (9)-(10)",
+      "status": "flagged"
+    },
+    {
+      "claim": "Exact reported z = 2.7 vs z evaluated from rounded (delta=0.34, lambda=-0.50)",
+      "computed": 2.7009523809523808,
+      "flagged": false,
+      "id": "AUD-04",
+      "note": "Computed z from rounded (0.34, -0.50) is 2.70095 vs reported 2.7 (delta/lambda exact values differ in 3rd digit).",
+      "rel_diff": 0.00035273368606688656,
+      "rel_tol": 0.005,
+      "reported": 2.7,
+      "source": "arXiv:2611.22985v1 Fig. 4 caption",
+      "status": "consistent"
+    },
+    {
+      "claim": "Mismatch indicator between Eq. (4) with power-law horizon data and Eq. (8)",
+      "computed": 0.0,
+      "flagged": false,
+      "id": "AUD-05",
+      "note": "Exact algebraic match verified symbolically in SymPy and numerically in C++17.",
+      "rel_diff": 0.0,
+      "rel_tol": 0.0,
+      "reported": 0.0,
+      "source": "arXiv:2611.22985v1 Eq. (8) vs Eq. (4)",
+      "status": "consistent"
+    },
+    {
+      "claim": "Gubser-Rocha low-T effective exponent n_QH at k/mu = 5 vs strange-metal target 2.0",
+      "computed": 0.9999994630882746,
+      "flagged": true,
+      "id": "AUD-06",
+      "note": "Confirms 2307.04433 negative result: Gubser-Rocha gives (n_rho, n_QH) = (1.0000, 1.0000) -> (1, 1) identically because sigma_diss/sigma_ccs = (mu/k)^2 is T-independent.",
+      "rel_diff": 0.5000002684558627,
+      "rel_tol": 0.05,
+      "reported": 2.0,
+      "source": "arXiv:2307.04433v2 Eqs. (6)-(7) & (10)",
+      "status": "flagged"
+    },
+    {
+      "claim": "Coefficient ratio between (Z = 4f)^2 and (Z = 4f) in Eq. (29)-(30) relative to Eq. (24)",
+      "computed": 4.0,
+      "flagged": false,
+      "id": "AUD-07",
+      "note": "Eq. (24) uses Z = f while Eqs. (29)-(30)/(55)-(59)/(75) use Z = 4f matching action Eq. (5) -f F^2; internal convention shift (not a physics error), whereas Eq. (68) contains a typo e^{4 beta + ...} for r^{4 beta + ...}.",
+      "rel_diff": 0.0,
+      "rel_tol": 1e-12,
+      "reported": 4.0,
+      "source": "arXiv:1603.03029v2 Eq. (5), (24) vs Eqs. (29)-(30), (55)-(59), (75)",
+      "status": "consistent"
+    },
+    {
+      "claim": "Forced value of DBI exponent lambda_2 when lambda_1 = 1 and lambda_3 = -2",
+      "computed": 0.0,
+      "flagged": false,
+      "id": "AUD-08",
+      "note": "Exact match; implies sigma_diss/sigma_ccs = const and Q_H ~ T^1 on the Eq. (6.45) linear-MR locus.",
+      "rel_diff": 0.0,
+      "rel_tol": 1e-12,
+      "reported": 0.0,
+      "source": "arXiv:1608.02598v2 Eqs. (3.10)-(3.13), (6.45)",
+      "status": "consistent"
+    },
+    {
+      "claim": "Mismatch count across 7 formulas (sigma_xx, sigma_xy, alpha_xx, alpha_xy, kbar_xx, kbar_xy, kappa_xx) from 6x6 Schur inverse",
+      "computed": 0.0,
+      "flagged": false,
+      "id": "AUD-09",
+      "note": "All 7 formulas match identically symbolically and in C++17; Eq. (78b) kappa_xy carries an opposite overall sign audited in AUD-13.",
+      "rel_diff": 0.0,
+      "rel_tol": 0.0,
+      "reported": 0.0,
+      "source": "arXiv:1502.04704v2 Eqs. (6), (59), (76), (78a)",
+      "status": "consistent"
+    },
+    {
+      "claim": "Solved dynamical exponent z from (rho~T, cot Theta_H~T^2, L_H~T)",
+      "computed": 1.3333333333333333,
+      "flagged": false,
+      "id": "AUD-10",
+      "note": "Exact match (z, theta, Phi) = (4/3, 0, -2/3); footnote 3 PH-symmetric (2, 0, -1) gives MR ~ B^2/T^3.",
+      "rel_diff": 0.0,
+      "rel_tol": 1e-12,
+      "reported": 1.3333333333333333,
+      "source": "arXiv:1501.03165v2 Eqs. (10)-(13), footnote 3",
+      "status": "consistent"
+    },
+    {
+      "claim": "Lambert-W argument prefactor solving |delta b(r)| = 1 vs Eq. (12) 64/3",
+      "computed": 5.975585427117419,
+      "flagged": true,
+      "id": "AUD-11",
+      "note": "Exact |delta b|=1 gives 4 e^{3/2}/3 = 5.976 vs Eq. (12) 64/3 = 21.333 (3.57x difference).",
+      "rel_diff": 0.7198944331038709,
+      "rel_tol": 0.05,
+      "reported": 21.333333333333332,
+      "source": "arXiv:2611.22985v1 Eq. (12) vs Eq. (S15) delta b",
+      "status": "flagged"
+    },
+    {
+      "claim": "d=2 parabolic band-edge (mu=0, n~T) ratio Q_H / (4 pi^2 T^2 / 3) at T = 1e-4",
+      "computed": 1.0000000012021806,
+      "flagged": false,
+      "id": "AUD-12",
+      "note": "Confirms band-edge T^2 Hall angle arises only when n(T) = T ln 2 -> 0, not at fixed nonzero n(0).",
+      "rel_diff": 1.202180577308809e-09,
+      "rel_tol": 0.01,
+      "reported": 1.0,
+      "source": "arXiv:2511.01030v2 Eqs. (14)-(18) asymptotic limit",
+      "status": "consistent"
+    },
+    {
+      "claim": "Open-circuit kappa_{xy} from kappa = kbar - T alpha sigma^{-1} alpha at (sQ=1, aQ=0, Q=1, B=1, S=1, gm=0, T=1)",
+      "computed": -0.5,
+      "flagged": true,
+      "id": "AUD-13",
+      "note": "Genuine overall sign discrepancy: Eq. (71) yields kappa_{xy} = -1/2 whereas printed Eq. (78b) gives +1/2 (i.e. Eq. 78b equals kappa_{yx} = -kappa_{xy}); Eq. (78a) matches identically.",
+      "rel_diff": 2.0,
+      "rel_tol": 1e-12,
+      "reported": 0.5,
+      "source": "arXiv:1502.04704v2 Eq. (78b) vs Eq. (71)",
+      "status": "flagged"
+    }
+  ],
+  "checked_by_calculation_count": 13,
+  "flagged_count": 5,
+  "local_sources_detected_at_runtime": null,
+  "manual_reading_only": [
+    {
+      "id": "MAN-01",
+      "note": "Read full HTML/LaTeX text (336 lines); confirms problem remains open for asymptotic T->0+ fixed points; proposes intermediate eta=2 criticality bounded by T_max~k and T_min~B^{2/3} k^{-1/3} log^{1/3}.",
+      "source": "arXiv:2611.22985v1 (17 Nov 2026, sole card source)"
+    },
+    {
+      "id": "MAN-02",
+      "note": "Read full HTML/LaTeX text (389 lines); editorial label swap detected in Sec. III between Option 1 title ('charge-conjugation symmetric' vs body discussing tilde{sigma}) and Option 2 title ('dissipative' vs body discussing sigma_0).",
+      "source": "arXiv:2307.04433v2 (PRB 108, 235104, 2023)"
+    },
+    {
+      "id": "MAN-03",
+      "note": "Read public OpenRSI pages PC-000492 and PCR-1324 (GitHub #1324 returns 404; gated HF mirror not accessed). Covers same-sign convective drag Puiseux networks and analytic bounded skew vertices; reviewer noted missing citations 1406.1659, 1502.04704, 2307.04433.",
+      "source": "PCR-1324 (OpenRSI accepted 2026-12-16, Ren Asagiri, grade B)"
+    },
+    {
+      "id": "MAN-04",
+      "note": "Read full HTML/LaTeX text (276 lines); confirms Eq. (6) horizon conductivities and Eq. (7) bracket in (1, 2), and notes rho ~ T^2/(W+T) only holds above W.",
+      "source": "arXiv:1406.1659v3 (Blake & Donos, PRL 114, 021601, 2015)"
+    },
+    {
+      "id": "MAN-05",
+      "note": "Read full HTML/LaTeX text (573 lines); Appendix A drops M_{P_x, d_x n} perturbatively; Theorem 4 extends it to exact 4x4 non-perturbative inversion at finite B.",
+      "source": "arXiv:1502.04704v2 (Lucas & Sachdev, PRB 91, 195122, 2015)"
+    },
+    {
+      "id": "MAN-06",
+      "note": "Read full HTML/LaTeX text (470 lines); footnote 1 notes Phi < 0 means a vanishing fraction of bare charge goes critical at T->0+ (consistent with n(T)~T^1).",
+      "source": "arXiv:1501.03165v2 (Hartnoll & Karch, PRB 91, 155126, 2015)"
+    },
+    {
+      "id": "MAN-07",
+      "note": "Read Secs. 1-5; Eq. (68) prints e^{4 beta + ...} typo for r^{4 beta + ...}. Confirms neutral/charged irrelevant-B classification.",
+      "source": "arXiv:1603.03029v2 (Amoretti, Baggioli, Magnoli, Musso, JHEP 06, 113, 2016)"
+    },
+    {
+      "id": "MAN-08",
+      "note": "Read Secs. 1-7; probe DBI Eqs. (3.10)-(3.13) yield quadrature bound r^2/(1+r^2) < 1 at S=0.",
+      "source": "arXiv:1608.02598v2 (Kiritsis & Li, 2016)"
+    },
+    {
+      "id": "MAN-09",
+      "note": "Read Secs. 1-3; nonlinear electrodynamics K(-F^2/2) ghost/gradient constraints Eq. (8).",
+      "source": "arXiv:1604.08915v1 (Baggioli & Pujolas, 2016)"
+    },
+    {
+      "id": "MAN-10",
+      "note": "Read Secs. I-III; MFL ground state gives cot Theta_H ~ T at low T, superlinear crossover only at 0.1t < T < t.",
+      "source": "arXiv:2511.01030v2 (Valentinis, Schmalian, Sachdev, Patel, PRR 8, 013299, 2026)"
+    },
+    {
+      "id": "MAN-11",
+      "note": "Read main text; studies 2D-YSYK bad-metal resistivity, MIR, and KSS bounds; does not treat DC Hall angle.",
+      "source": "arXiv:2605.03013v1 (Kleger, Gnezdilov, Boyack, 4 May 2026)"
+    },
+    {
+      "id": "MAN-12",
+      "note": "Verified abstract/metadata; scaling conductivities in hyperscaling-violating probe brane geometries.",
+      "source": "arXiv:1405.2926v3 (Karch, 2014)"
+    },
+    {
+      "id": "MAN-13",
+      "note": "Verified abstract/metadata; eta-geometry charge transport with momentum dissipation.",
+      "source": "arXiv:1401.5436v4 (Gouteraux, JHEP 04, 181, 2014)"
+    },
+    {
+      "id": "MAN-14",
+      "note": "Verified abstract/metadata; holographic magnetothermoelectric response formulas.",
+      "source": "arXiv:1502.03789v2 (Blake, Donos, Lohitsiri, JHEP 08, 124, 2015)"
+    },
+    {
+      "id": "MAN-15",
+      "note": "Verified metadata/PDF; coherent vs incoherent momentum-dissipating transport.",
+      "source": "arXiv:1411.1062v3 (Davison & Gouteraux, JHEP 01, 039, 2015)"
+    },
+    {
+      "id": "MAN-16",
+      "note": "Verified metadata/PDF; universal magnetothermoelectric formulae with disorder.",
+      "source": "arXiv:1502.02631v2 (Amoretti & Musso, JHEP 09, 094, 2015)"
+    },
+    {
+      "id": "MAN-17",
+      "note": "Verified metadata/PDF; incoherent transport in clean quantum critical metals.",
+      "source": "arXiv:1507.07137v1 (Davison, Gouteraux, Hartnoll, JHEP 10, 112, 2015)"
+    },
+    {
+      "id": "MAN-18",
+      "note": "Verified metadata/PDF; holographic duality and strange-metal resistivity.",
+      "source": "arXiv:1311.2451v2 (Davison, Schalm, Zaanen, PRB 89, 245116, 2014)"
+    },
+    {
+      "id": "MAN-19",
+      "note": "Verified metadata/PDF; spatially random 2D-YSYK T-linear resistivity.",
+      "source": "arXiv:2203.04990v7 (Patel, Guo, Esterlis, Sachdev, Science 381, 790, 2023)"
+    },
+    {
+      "id": "MAN-20",
+      "note": "Verified metadata/PDF; 2D-YSYK normal state and superconductivity.",
+      "source": "arXiv:2406.07608v4 (Li et al., PRL 133, 186502, 2024)"
+    },
+    {
+      "id": "MAN-21",
+      "note": "Verified abstract/metadata; disordered quantum critical fixed points from holography.",
+      "source": "arXiv:2306.03130v2 (Huang, Sachdev, Lucas, PRL 131, 141601, 2023)"
+    },
+    {
+      "id": "MAN-22",
+      "note": "Verified abstract/metadata; EFT reassessment of holographic non-Fermi liquid metals.",
+      "source": "arXiv:2307.02526v3 (Else, PRB 109, 035163, 2024)"
+    },
+    {
+      "id": "MAN-23",
+      "note": "Verified abstract/metadata; Gubser-Rocha in explicit periodic potential.",
+      "source": "arXiv:2211.05492v2 (Balm et al., 2022/2023)"
+    },
+    {
+      "id": "MAN-24",
+      "note": "Verified abstract/metadata; Bi-2201 hydrodynamic magnetotransport fits with T-dependent carrier density.",
+      "source": "arXiv:1909.07991v3 (Amoretti et al., PRR 2, 023387, 2020)"
+    }
+  ],
+  "manual_reading_only_count": 24,
+  "note_reproducibility": "All calculated checks are recomputed dynamically from theorem outputs and SymPy/mpmath without requiring private local PDFs/HTML dumps."
+}
