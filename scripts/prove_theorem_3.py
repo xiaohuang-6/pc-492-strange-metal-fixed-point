@@ -5,8 +5,11 @@ PCR-1324's same-sign convective drag Puiseux networks and bounded skew vertices.
 Proves:
   (1) Exact Rayleigh-quotient spectral bound |Q_H(T)^{-1}| <= max|q_a| / lambda_min(M(T)).
   (2) Case A (symmetric equal-drag opposite-sign network, g_1, g_2, g_12 >= 0,
-      constant q_1 > 0 > q_2): exact Puiseux analysis proving impossibility of
-      (rho_xx ~ T, Q_H ~ T^2) when g_1, g_2, g_12 >= 0 are power laws (check rigorously!).
+      constant q_1 > 0 > q_2): unconditional bound |Q_H(T)| >= rho_xx(T, 0) / K(q_1, q_2)
+      for arbitrary functions of T, giving a no-go strictly when Q_H(0) = 0 (more generally
+      Q_H(T) = o(rho_xx(T, 0))) or (rho_0 > 0 and |Q_H(0)| < rho_0 / K), while NOT excluding
+      offsets with Q_H(0) = Q_0 > 0 (verified via reviewer's exact q=(2,-1), g_2=0 witness
+      achieving SPD M, rho_xx = a*T, Q_H = Q_0 + b*T^2 identically).
   (3) Case B (general SPD M(T) with non-analytic T^{1/2} eigenvector tilt,
       q = (2, -1), q_tot = +1, sigma_0 = 0): exact saturation of lambda_min(M) = Theta(T^2),
       beating the O(T^3) analytic threshold!
@@ -158,6 +161,75 @@ def verify_rayleigh_and_case_a() -> dict:
             g1v, g2v, g12v = 10.0**i1, 10.0**i2, 1.0
             fine_max_2m1 = max(fine_max_2m1, abs(float(r_2m1.subs({g1: g1v, g2: g2v, g12: g12v}))))
     # Also check analytic sign change condition for Hall effect: q1 u1^2 + q2 u2^2 = 0!
+    # Reviewer Revision-2 counterexample (Q_H(0) = Q_0 > 0 escapes Case A no-go!):
+    # q = (2, -1), sigma_0 = 0, g_2 = 0, u = a*T/(Q_0 + b*T^2) in (0, 1),
+    # x = (1 - u + sqrt(2*(1 - u))) / (1 + u), g_12 = a*T*(1 + x)/x, g_1 = a*T*(1 + x).
+    u_sym, rho_sym, a_r, Q_0, Tv = sp.symbols("u_sym rho_sym a_r Q_0 Tv", positive=True, real=True)
+    b_r = sp.symbols("b_r", real=True)
+    x_sym = (1 - u_sym + sp.sqrt(2 * (1 - u_sym))) / (1 + u_sym)
+    g1_u = rho_sym * (1 + x_sym)
+    g12_u = rho_sym * (1 + x_sym) / x_sym
+    # Verify exact quadratic satisfied by x_sym: (1 + u)*x^2 - 2*(1 - u)*x - (1 - u) = 0
+    G.require(
+        sp.simplify((1 + u_sym) * x_sym**2 - 2 * (1 - u_sym) * x_sym - (1 - u_sym)) == 0,
+        "Case A witness quadratic",
+    )
+    subs_wit_u = {q1: 2, q2: -1, g1: g1_u, g2: 0, g12: g12_u}
+    M11_u = sp.simplify(M[0, 0].subs(subs_wit_u))
+    detM_u = sp.simplify(detM.subs(subs_wit_u))
+    sxx_u = sp.simplify(sxx0_no_s0.subs(subs_wit_u))
+    dsxy_u = sp.simplify(dsxy0.subs(subs_wit_u))
+    rho_u = sp.simplify(1 / sxx_u)
+    QH_u = sp.simplify(sxx_u / dsxy_u)
+    G.require(sp.simplify(M11_u - rho_sym * (1 + x_sym) ** 2 / x_sym) == 0, f"Case A witness M11: {M11_u}")
+    G.require(sp.simplify(detM_u - rho_sym**2 * (1 + x_sym) ** 2 / x_sym) == 0, f"Case A witness detM: {detM_u}")
+    G.require(sp.simplify(rho_u - rho_sym) == 0, f"Case A witness rho_u: {rho_u}")
+    G.require(sp.simplify(QH_u - rho_sym / u_sym) == 0, f"Case A witness QH_u: {QH_u}")
+    # Substitute u = a*T/(Q_0 + b*T^2), rho_sym = a*T explicitly:
+    rho_w = sp.simplify(rho_u.subs({rho_sym: a_r * Tv, u_sym: a_r * Tv / (Q_0 + b_r * Tv**2)}))
+    QH_w = sp.simplify(QH_u.subs({rho_sym: a_r * Tv, u_sym: a_r * Tv / (Q_0 + b_r * Tv**2)}))
+    G.require(sp.simplify(rho_w - a_r * Tv) == 0, f"Case A witness rho_w: {rho_w}")
+    G.require(sp.simplify(QH_w - (Q_0 + b_r * Tv**2)) == 0, f"Case A witness QH_w: {QH_w}")
+    # 80-dps mpmath numerical verification for (a=1, Q_0=1, b=1) and (a=1, Q_0=1, b=-1)
+    wit_samples = []
+    for bv, exps in [(1, [1, 2, 4, 8, 10]), (-1, [2, 4, 8])]:
+        for kexp in exps:
+            Tv_n = mp.mpf(10) ** (-kexp)
+            QH_tgt = 1 + bv * Tv_n**2
+            uv = Tv_n / QH_tgt
+            xv = (1 - uv + mp.sqrt(2 * (1 - uv))) / (1 + uv)
+            g1v = Tv_n * (1 + xv)
+            g12v = Tv_n * (1 + xv) / xv
+            G.require(0 < uv < 1 and xv > 0 and g1v > 0 and g12v > 0, "Case A witness positivity")
+            m11 = g1v + g12v
+            m12 = -g12v
+            m22 = g12v
+            detv = m11 * m22 - m12**2
+            trv = m11 + m22
+            lmin = (2 * detv) / (trv + mp.sqrt(trv**2 - 4 * detv))
+            G.require(m11 > 0 and detv > 0 and lmin > 0, "Case A witness M not SPD")
+            # Direct 2x2 solve M * u = (2, -1)
+            u1v = (m22 * 2 - m12 * (-1)) / detv
+            u2v = (-m12 * 2 + m11 * (-1)) / detv
+            sxxv = 2 * u1v - u2v
+            dsxyv = 2 * u1v**2 - u2v**2
+            rhov = 1 / sxxv
+            QHv = sxxv / dsxyv
+            G.require(abs(rhov / Tv_n - 1) < mp.mpf("1e-70"), "Case A witness rho accuracy")
+            G.require(abs(QHv / QH_tgt - 1) < mp.mpf("1e-70"), "Case A witness QH accuracy")
+            G.require(abs(QHv) >= rhov / K_2m1_bound, "Case A witness violates bound")
+            G.require(abs(QHv) >= rhov, "Case A witness violates |QH| >= rho")
+            if bv == 1 or kexp in (2, 8):
+                wit_samples.append({
+                    "a": 1, "Q_0": 1, "b": bv, "T": float(Tv_n),
+                    "u": float(uv), "x": float(xv),
+                    "g1": float(g1v), "g12": float(g12v), "g2": 0.0,
+                    "lambda_min": float(lmin),
+                    "rho_over_aT": float(rhov / Tv_n),
+                    "QH_over_Q0_plus_bT2": float(QHv / QH_tgt),
+                    "abs_QH_over_rho": float(abs(QHv) / rhov),
+                })
+
     return {
         "compensated_exact_ratio": "(g2 - g1) / (g1 + g2)",
         "compensated_sharp_K": 1.0,
@@ -166,8 +238,20 @@ def verify_rayleigh_and_case_a() -> dict:
         "uncompensated_2m1_max_observed": max_obs_2m1,
         "uncompensated_2m1_fine_max": fine_max_2m1,
         "compensated_max_observed": max_obs_comp,
-        "non_power_law_no_go": "For all g1,g2,g12>=0 and sigma_0>=0, |Q_H(T)| >= rho_xx(T) / K(q1,q2) universally (both compensated and uncompensated opposite-sign constant charges)!",
-        "caveat_q_scale": "Requires constant fixed nonzero (q1, q2); if q1 = -q2 ~ T^{-1/2} (divergent compensated plasma) or M has non-equal-drag eigenvector tilt (Case B), the bound is evaded.",
+        "unconditional_bound": "For all g1,g2,g12>=0, sigma_0>=0, and constant nonzero (q1,q2): |Q_H(T)| >= rho_xx(T,0) / K(q1,q2) universally (no power-law assumption).",
+        "no_go_domain": "For rho_xx(T,0) = rho_0 + a*T + o(T) (rho_0 >= 0, a > 0) and Q_H(T) = Q_0 + b*T^2 + o(T^2) (b != 0), Case A is strictly excluded whenever Q_H(0) = Q_0 = 0 (more generally Q_H(T) = o(rho_xx(T,0)), forcing |Q_H|/rho_xx -> 0 < 1/K), OR when rho_0 > 0 and |Q_0| < rho_0 / K(q1,q2).",
+        "offset_allowed_domain": "Offsets Q_H(0) = Q_0 != 0 with rho_0 = 0 (or rho_0 > 0 and |Q_0| >= rho_0 / K) satisfy |Q_H| >= rho_xx / K and are NOT excluded; explicitly realized for rho_0 = 0, Q_0 > 0 by the reviewer q=(2,-1), g_2=0 witness.",
+        "reviewer_case_a_offset_witness": {
+            "q": [2, -1],
+            "sigma_0": 0,
+            "g2": 0,
+            "formula": "u = a*T/(Q_0 + b*T^2), x = (1 - u + sqrt(2*(1 - u)))/(1 + u), g_12 = a*T*(1 + x)/x, g_1 = a*T*(1 + x) (a, Q_0 > 0, 0 < u < 1)",
+            "spd_condition": "M_{11} = a*T*(1+x)^2/x > 0, det(M) = a^2*T^2*(1+x)^2/x > 0 for all 0 < u < 1",
+            "exact_rho_xx": "a*T",
+            "exact_Q_H": "Q_0 + b*T^2",
+            "samples": wit_samples,
+        },
+        "caveat_q_scale": "Bound requires constant fixed nonzero (q1, q2); if q1 = -q2 ~ T^{-1/2} (divergent compensated plasma) or M has non-equal-drag eigenvector tilt (Case B), even the Q_H(0) = 0 no-go is evaded.",
     }
 
 
@@ -379,14 +463,17 @@ def verify_case_b_and_case_c_spd_tilt() -> dict:
 def main() -> None:
     res = {
         "theorem": "T3",
-        "title": "Opposite-sign two-component hydrodynamic fluids: symmetric-drag no-go, non-analytic T^{1/2}-tilt saturation at lambda_min = Theta(T^2), and analytic O(T^3) threshold",
+        "title": "Opposite-sign two-component hydrodynamic fluids: symmetric-drag bound & Q_H(0)=0 no-go (+Q_0>0 witness), non-analytic T^{1/2}-tilt saturation at lambda_min = Theta(T^2), and analytic O(T^3) threshold",
         "rayleigh_and_case_a": verify_rayleigh_and_case_a(),
         "case_b_and_c": verify_case_b_and_case_c_spd_tilt(),
     }
     out = G.write_json("results_t3.json", res)
     print(f"Wrote {out}")
     print("  Case A comp K:", res["rayleigh_and_case_a"]["compensated_sharp_K"],
-          "2m1 max obs:", f"{res['rayleigh_and_case_a']['uncompensated_2m1_max_observed']:.6f}")
+          "2m1 max obs:", f"{res['rayleigh_and_case_a']['uncompensated_2m1_max_observed']:.6f}",
+          "offset witness (T=1e-10) rho/aT, QH/(Q0+bT2):",
+          res["rayleigh_and_case_a"]["reviewer_case_a_offset_witness"]["samples"][4]["rho_over_aT"],
+          res["rayleigh_and_case_a"]["reviewer_case_a_offset_witness"]["samples"][4]["QH_over_Q0_plus_bT2"])
     print("  Case B T=1e-10: rho/4T =", f"{res['case_b_and_c']['case_b_nonanalytic_tilt']['table'][-1]['rho_over_4T']:.8f}",
           "QH/(-2T^2) =", f"{res['case_b_and_c']['case_b_nonanalytic_tilt']['table'][-1]['QH_over_minus2T2']:.8f}")
     print("  Case C T=1e-10: rho/T =", f"{res['case_b_and_c']['case_c_analytic_tilt']['table'][-1]['rho_over_T']:.8f}",

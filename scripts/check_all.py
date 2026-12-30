@@ -1,4 +1,4 @@
-"""Adversarial tamper test suite (36 tests) + hygiene/anti-optimization checks for PC-492."""
+"""Adversarial tamper test suite (38 tests) + hygiene/anti-optimization checks for PC-492."""
 from __future__ import annotations
 
 import json
@@ -92,6 +92,8 @@ def main() -> None:
     mutate_and_run("T3 Case B rho leading coeff tamper", "scripts/prove_theorem_3.py", "rhoB_ser.coeff(s, 2) - 4", "rhoB_ser.coeff(s, 2) - 2", "scripts/prove_theorem_3.py")
     mutate_and_run("T3 Case B Q_H leading coeff tamper", "scripts/prove_theorem_3.py", "QHB_ser.coeff(s, 4) - (-2)", "QHB_ser.coeff(s, 4) - (2)", "scripts/prove_theorem_3.py")
     mutate_and_run("T3 Case C analytic Q_H coeff tamper", "scripts/prove_theorem_3.py", "QHC_ser.coeff(T, 2) - (-sp.Rational(1, 2))", "QHC_ser.coeff(T, 2) - sp.Rational(1, 2)", "scripts/prove_theorem_3.py")
+    mutate_and_run("T3 Case A offset witness rho tamper", "scripts/prove_theorem_3.py", "rho_w - a_r * Tv", "rho_w - 2 * a_r * Tv", "scripts/prove_theorem_3.py")
+    mutate_and_run("T3 Case A offset witness QH tamper", "scripts/prove_theorem_3.py", "QH_w - (Q_0 + b_r * Tv**2)", "QH_w - (Q_0 + 2 * b_r * Tv**2)", "scripts/prove_theorem_3.py")
 
     # T4 tampers (20-23)
     mutate_and_run("T4 Lucas-Sachdev Eq. 6b coeff tamper", "scripts/prove_theorem_4.py", "2 * gm * sQ + Q**2", "gm * sQ + Q**2", "scripts/prove_theorem_4.py")
@@ -135,7 +137,7 @@ def main() -> None:
     G.require(len(pycs) == 0, f"Found .pyc files: {pycs}")
     ok("PYC_COUNT=0")
 
-    print(f"ALL_TAMPER_TESTS_PASS: {passed}/36")
+    print(f"ALL_TAMPER_TESTS_PASS: {passed}/38")
 
 
 if __name__ == "__main__":

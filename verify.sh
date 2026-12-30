@@ -26,7 +26,7 @@ trap 'rm -f "$TMPBIN"' EXIT
 g++ -std=c++17 -O2 -Wall -Wextra -Werror -o "$TMPBIN" cpp/crosscheck.cpp -lm
 "$TMPBIN"
 
-echo "=== [4/5] Running adversarial tamper suite (36 checks) ==="
+echo "=== [4/5] Running adversarial tamper suite (38 checks) ==="
 python3 "scripts/check_all.py"
 
 echo "=== [5/5] Verifying SHA-256 manifest ==="

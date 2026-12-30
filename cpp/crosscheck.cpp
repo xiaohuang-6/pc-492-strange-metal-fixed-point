@@ -259,6 +259,31 @@ double check_t3() {
             max_err = std::max(max_err, std::abs((sxy_b / B) - dsxy) / std::abs(dsxy));
         }
     }
+    // Reviewer Case A Q_H(0)=Q_0>0 counterexample: q=(2,-1), g2=0, u=a*T/(Q0+b*T^2),
+    // x=(1-u+sqrt(2*(1-u)))/(1+u), g12=a*T*(1+x)/x, g1=a*T*(1+x) => SPD M, rho=a*T, Q_H=Q0+b*T^2!
+    // Use long double for direct 2*u1^2 - u2^2 evaluation since 2 - (1-x)^2 = O(u) cancels at small T.
+    for (long double b : {1.0L, -1.0L}) {
+        for (long double T : {1e-2L, 1e-4L, 1e-8L}) {
+            long double a = 1.0L, Q0 = 1.0L;
+            long double QH_tgt = Q0 + b * T * T;
+            long double u = a * T / QH_tgt;
+            long double x = (1.0L - u + std::sqrt(2.0L * (1.0L - u))) / (1.0L + u);
+            long double g1 = a * T * (1.0L + x);
+            long double g12 = a * T * (1.0L + x) / x;
+            require(u > 0.0L && u < 1.0L && x > 0.0L && g1 > 0.0L && g12 > 0.0L, "Case A witness positivity");
+            long double m11 = g1 + g12, det = g1 * g12;
+            require(m11 > 0.0L && det > 0.0L, "Case A witness M SPD");
+            long double u1 = 1.0L / g1;
+            long double u2 = (1.0L - x) / (a * T * (1.0L + x));
+            long double sxx = 2.0L * u1 - u2;
+            long double dsxy = 2.0L * u1 * u1 - u2 * u2;
+            long double rho = 1.0L / sxx;
+            long double QH = sxx / dsxy;
+            require(std::abs(QH) >= rho / 12.0L && std::abs(QH) >= rho, "Case A witness bound");
+            max_err = std::max(max_err, static_cast<double>(std::abs(rho / (a * T) - 1.0L)));
+            max_err = std::max(max_err, static_cast<double>(std::abs(QH / QH_tgt - 1.0L)));
+        }
+    }
     return max_err;
 }
 
